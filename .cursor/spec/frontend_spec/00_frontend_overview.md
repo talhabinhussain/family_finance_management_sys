@@ -24,7 +24,7 @@ The course grades the database, so the UI exists to make database behaviour visi
 ### Pages
 
 | Route              | Spec                         | Purpose                                                              |
-| ------------------ | ---------------------------- | -------------------------------------------------------------------- |
+| ------------------ | ---------------------------- | -------------------------------------------------------------------- | --- |
 | (shell)            | `01_shell_and_api_client.md` | Sidebar, header, API client, formatters, shared states, lookup hooks |
 | `/expenses`        | `02_expenses.md`             | Expense table, filters, add dialog, budget warning                   |
 | `/income`          | `03_income.md`               | Income table, filters, add dialog                                    |
@@ -32,9 +32,11 @@ The course grades the database, so the UI exists to make database behaviour visi
 | `/savings`         | `05_savings.md`              | Goal cards, contribution dialog                                      |
 | `/budgets`         | `06_budgets.md`              | Monthly budgets with progress                                        |
 | `/reports` and `/` | `07_reports_dashboard.md`    | Reports, then the dashboard that reuses them                         |
-| `/settings`        | `08_settings.md`             | Members, accounts, categories, income sources                        |
+| `/settings`        | `08_settings.md`             | Settings layout, tabs and Appearance                                 |
+| `/members`         | `08a_members.md`             | Member management (CRUD)                                             |
+| `/accounts`        | `08b_accounts.md`            | Account management (CRUD)                                            |     |
 
-Sidebar order is: Dashboard, Expenses, Income, Bills, Savings, Budgets, Reports, Settings. Build order is the table order above.
+Sidebar order is: Dashboard, Expenses, Income, Bills, Savings, Budgets, Reports, Members, Settings. Build order is the table order above.
 
 ### Out of scope (do not build, do not stub)
 

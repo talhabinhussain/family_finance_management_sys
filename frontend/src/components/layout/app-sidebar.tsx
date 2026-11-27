@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { BarChart3, CreditCard, FileText, Goal, LayoutDashboard, Receipt, Settings, WalletCards } from "lucide-react"
+import { BarChart3, CreditCard, FileText, Goal, LayoutDashboard, Receipt, Settings, Users, WalletCards } from "lucide-react"
 import {
   Sidebar,
   SidebarContent,
@@ -14,6 +14,7 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarTrigger,
   useSidebar,
 } from "@/components/ui/sidebar"
 
@@ -25,6 +26,7 @@ const navigation = [
   { label: "Savings", href: "/savings", icon: Goal },
   { label: "Budgets", href: "/budgets", icon: CreditCard },
   { label: "Reports", href: "/reports", icon: BarChart3 },
+  { label: "Members", href: "/members", icon: Users },
   { label: "Settings", href: "/settings", icon: Settings },
 ]
 
@@ -33,16 +35,21 @@ export function AppSidebar() {
   const { setOpenMobile } = useSidebar()
 
   return (
-    <Sidebar collapsible="offcanvas">
-      <SidebarHeader className="border-b border-sidebar-border p-4">
-        <Link
-          href="/"
-          onClick={() => setOpenMobile(false)}
-          className="flex flex-col gap-0.5"
-        >
-          <span className="text-base font-semibold">Family Finance</span>
-          <span className="text-xs text-sidebar-foreground/70">Household overview</span>
-        </Link>
+    <Sidebar collapsible="icon">
+      <SidebarHeader className="border-b border-sidebar-border">
+        <div className="flex items-center gap-2 px-2 py-2">
+          <SidebarTrigger aria-label="Toggle navigation" />
+          <Link
+            href="/"
+            onClick={() => setOpenMobile(false)}
+            className="flex min-w-0 flex-1 flex-col gap-0.5 group-data-[collapsible=icon]:hidden"
+          >
+            <span className="truncate text-base font-semibold">Family Finance</span>
+            <span className="truncate text-xs text-sidebar-foreground/70">
+              Household overview
+            </span>
+          </Link>
+        </div>
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
@@ -69,7 +76,7 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter className="border-t border-sidebar-border p-4">
+      <SidebarFooter className="border-t border-sidebar-border p-4 group-data-[collapsible=icon]:hidden">
         <p className="text-xs text-sidebar-foreground/60">Database Systems project</p>
       </SidebarFooter>
     </Sidebar>

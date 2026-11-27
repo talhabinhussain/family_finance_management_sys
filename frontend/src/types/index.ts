@@ -2,6 +2,8 @@ import type { components } from "./api"
 type S = components["schemas"]
 
 export type Member = S["MemberRead"]
+export type MemberCreate = S["MemberCreate"]
+export type MemberUpdate = S["MemberUpdate"]
 export type Account = S["AccountRead"]
 export type Category = S["CategoryRead"]
 export type IncomeSource = S["IncomeSourceRead"]
