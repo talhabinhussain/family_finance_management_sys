@@ -36,7 +36,7 @@ The course grades the database, so the UI exists to make database behaviour visi
 | `/members`         | `08a_members.md`             | Member management (CRUD)                                             |
 | `/accounts`        | `08b_accounts.md`            | Account management (CRUD)                                            |     |
 
-Sidebar order is: Dashboard, Expenses, Income, Bills, Savings, Budgets, Reports, Members, Settings. Build order is the table order above.
+Sidebar order is: Dashboard, Expenses, Income, Bills, Savings, Budgets, Reports, Members, Accounts, Settings. Build order is the table order above.
 
 ### Out of scope (do not build, do not stub)
 
