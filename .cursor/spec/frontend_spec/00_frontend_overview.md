@@ -34,9 +34,10 @@ The course grades the database, so the UI exists to make database behaviour visi
 | `/reports` and `/` | `07_reports_dashboard.md`    | Reports, then the dashboard that reuses them                         |
 | `/settings`        | `08_settings.md`             | Settings layout, tabs and Appearance                                 |
 | `/members`         | `08a_members.md`             | Member management (CRUD)                                             |
-| `/accounts`        | `08b_accounts.md`            | Account management (CRUD)                                            |     |
+| `/accounts`        | `08b_accounts.md`            | Account management (CRUD)                                            |
+| `/categories`      | `08c_categories.md`          | Category management (CRUD/activate/deactivate)                       |
 
-Sidebar order is: Dashboard, Expenses, Income, Bills, Savings, Budgets, Reports, Members, Accounts, Settings. Build order is the table order above.
+Sidebar order is: Dashboard, Expenses, Income, Bills, Savings, Budgets, Reports, Members, Accounts, Categories, Settings. Build order is the table order above.
 
 ### Out of scope (do not build, do not stub)
 

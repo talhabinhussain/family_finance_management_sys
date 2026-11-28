@@ -60,6 +60,7 @@ class Category(SQLModel, table=True):
     category_id: int | None = Field(default=None, primary_key=True)
     category_name: str = Field(max_length=50)
     category_type: str = Field(max_length=10)
+    is_active: bool = True
 
 
 class IncomeSource(SQLModel, table=True):

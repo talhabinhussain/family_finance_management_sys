@@ -1,13 +1,13 @@
 from argon2 import PasswordHasher
 from sqlalchemy.exc import IntegrityError
-from sqlmodel import Session
+from sqlmodel import Session, select
 
 from src.models.schemas import (
     AccountCreate, AccountUpdate, BillCreate, BillUpdate, BudgetCreate, BudgetUpdate,
     CategoryCreate, CategoryUpdate, IncomeSourceCreate, IncomeSourceUpdate,
     MemberCreate, MemberUpdate, SavingsGoalCreate, SavingsGoalUpdate,
 )
-from src.models.tables import Account, Bill, Budget, Category, IncomeSource, Member, SavingsGoal
+from src.models.tables import Account, Bill, Budget, Category, CategoryType, IncomeSource, Member, SavingsGoal
 from src.repositories.crud import create, delete, get_by_id, list_all, update
 from src.services.errors import ConflictError, NotFoundError, ServiceError
 
@@ -110,7 +110,18 @@ def delete_account(session: Session, account_id: int) -> None:
 
 
 def create_category(session: Session, data: CategoryCreate) -> Category:
-    return _create(session, Category(category_name=data.category_name, category_type=data.category_type.value))
+    try:
+        return create(
+            session,
+            Category(
+                category_name=data.category_name,
+                category_type=data.category_type.value,
+                is_active=True,
+            ),
+        )
+    except IntegrityError as exc:
+        session.rollback()
+        raise ConflictError("A category with this name already exists for that type") from exc
 
 
 def get_category(session: Session, category_id: int) -> Category:
@@ -120,14 +131,33 @@ def get_category(session: Session, category_id: int) -> Category:
     return cat
 
 
-def list_categories(session: Session) -> list[Category]:
-    return list_all(session, Category)
+def list_categories(
+    session: Session,
+    category_type: CategoryType | None = None,
+    active_only: bool = False,
+) -> list[Category]:
+    statement = select(Category)
+    if category_type is not None:
+        statement = statement.where(Category.category_type == category_type.value)
+    if active_only:
+        statement = statement.where(Category.is_active.is_(True))
+    return list(session.exec(statement).all())
 
 
 def update_category(session: Session, category_id: int, data: CategoryUpdate) -> Category:
     cat = get_category(session, category_id)
     values = data.model_dump(exclude_unset=True)
-    return _update(session, cat, values)
+    if values.get("is_active") is False:
+        active_bill = session.exec(
+            select(Bill).where(Bill.category_id == category_id, Bill.is_active.is_(True))
+        ).first()
+        if active_bill is not None:
+            raise ConflictError("Cannot deactivate: an active bill uses this category")
+    try:
+        return update(session, cat, values)
+    except IntegrityError as exc:
+        session.rollback()
+        raise ConflictError("A category with this name already exists for that type") from exc
 
 
 def delete_category(session: Session, category_id: int) -> None:

@@ -1,8 +1,9 @@
-from fastapi import APIRouter, Depends, Path, status
+from fastapi import APIRouter, Depends, Path, Query, status
 from sqlmodel import Session
 
 from src.database.db import get_session
 from src.models.schemas import CategoryCreate, CategoryRead, CategoryUpdate
+from src.models.tables import CategoryType
 from src.routers.common import service_error
 from src.services import setup
 from src.services.errors import ServiceError
@@ -25,8 +26,12 @@ def create_category(data: CategoryCreate, session: Session = Depends(get_session
 
 
 @router.get("", response_model=list[CategoryRead])
-def list_categories(session: Session = Depends(get_session)):
-    return setup.list_categories(session)
+def list_categories(
+    session: Session = Depends(get_session),
+    category_type: CategoryType | None = Query(default=None),
+    active_only: bool = Query(default=False),
+):
+    return setup.list_categories(session, category_type=category_type, active_only=active_only)
 
 
 @router.get("/{category_id}", response_model=CategoryRead)

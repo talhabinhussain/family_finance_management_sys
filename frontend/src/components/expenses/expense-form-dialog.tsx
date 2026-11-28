@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Loader2Icon } from "lucide-react"
 import { Controller, useForm } from "react-hook-form"
@@ -25,6 +25,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { CategoryFormDialog } from "@/components/categories/category-form-dialog"
 import { ApiError, getErrorMessage } from "@/lib/api"
 import { todayISO } from "@/lib/dates"
 import { useAccounts } from "@/hooks/use-accounts"
@@ -63,13 +64,14 @@ interface ExpenseFormDialogProps {
 }
 
 export function ExpenseFormDialog({ open, onOpenChange }: ExpenseFormDialogProps) {
+  const [quickCategoryOpen, setQuickCategoryOpen] = useState(false)
   const membersQuery = useMembers()
   const categoriesQuery = useCategories()
   const accountsQuery = useAccounts()
   const createExpense = useCreateExpense()
 
   const activeMembers = (membersQuery.data ?? []).filter((m) => m.is_active)
-  const expenseCategories = categoriesQuery.expenseCategories
+  const activeExpenseCategories = categoriesQuery.activeExpenseCategories
   const accounts = accountsQuery.data ?? []
 
   const defaultValues = {
@@ -139,6 +141,7 @@ export function ExpenseFormDialog({ open, onOpenChange }: ExpenseFormDialogProps
   const isPending = isSubmitting || createExpense.isPending
 
   return (
+    <>
     <Dialog
       open={open}
       onOpenChange={(nextOpen) => {
@@ -238,17 +241,26 @@ export function ExpenseFormDialog({ open, onOpenChange }: ExpenseFormDialogProps
                 render={({ field }) => (
                   <Select
                     value={field.value ? String(field.value) : ""}
-                    onValueChange={(val) => field.onChange(val ? Number(val) : undefined)}
+                    onValueChange={(val) => {
+                      if (val === "create_new") {
+                        setQuickCategoryOpen(true)
+                        return
+                      }
+                      field.onChange(val ? Number(val) : undefined)
+                    }}
                   >
                     <SelectTrigger id="expense-category" className="w-full" aria-invalid={Boolean(errors.category_id)}>
                       <SelectValue placeholder="Select expense category" />
                     </SelectTrigger>
                     <SelectContent>
-                      {expenseCategories.map((category) => (
+                      {activeExpenseCategories.map((category) => (
                         <SelectItem key={category.category_id} value={String(category.category_id)}>
                           {category.category_name}
                         </SelectItem>
                       ))}
+                      <SelectItem value="create_new" className="font-medium text-primary">
+                        + Create new category
+                      </SelectItem>
                     </SelectContent>
                   </Select>
                 )}
@@ -324,5 +336,15 @@ export function ExpenseFormDialog({ open, onOpenChange }: ExpenseFormDialogProps
         </form>
       </DialogContent>
     </Dialog>
+
+    <CategoryFormDialog
+      open={quickCategoryOpen}
+      onOpenChange={setQuickCategoryOpen}
+      onSuccess={(newCategory) => {
+        setValue("category_id", newCategory.category_id, { shouldValidate: true })
+        clearErrors("category_id")
+      }}
+    />
+    </>
   )
 }

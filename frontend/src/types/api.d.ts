@@ -841,6 +841,8 @@ export interface components {
             category_name: string;
             /** Category Type */
             category_type: string;
+            /** Is Active */
+            is_active: boolean;
         };
         /** CategorySpendingRow */
         CategorySpendingRow: {
@@ -862,6 +864,8 @@ export interface components {
         CategoryUpdate: {
             /** Category Name */
             category_name?: string | null;
+            /** Is Active */
+            is_active?: boolean | null;
         };
         /** ExpenseCreate */
         ExpenseCreate: {
@@ -1449,7 +1453,10 @@ export interface operations {
     };
     list_categories_categories_get: {
         parameters: {
-            query?: never;
+            query?: {
+                category_type?: components["schemas"]["CategoryType"] | null;
+                active_only?: boolean;
+            };
             header?: never;
             path?: never;
             cookie?: never;

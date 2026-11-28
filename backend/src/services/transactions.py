@@ -52,6 +52,8 @@ def _expense(session: Session, member_id: int, account_id: int, category_id: int
         raise NotFoundError("Category not found")
     if cat.category_type != "Expense":
         raise ServiceError("Expense requires an Expense category")
+    if not cat.is_active:
+        raise ServiceError("Category is inactive")
     expense = Expense(
         member_id=member_id, account_id=account_id, category_id=category_id,
         amount=amount, transaction_date=transaction_date, description=description,

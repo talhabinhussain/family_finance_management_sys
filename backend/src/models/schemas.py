@@ -115,10 +115,12 @@ class CategoryRead(SQLModel):
     category_id: int
     category_name: str
     category_type: str
+    is_active: bool
 
 
 class CategoryUpdate(PatchBase):
     category_name: Name50 | None = None
+    is_active: bool | None = None
 
 
 class IncomeSourceCreate(SQLModel):

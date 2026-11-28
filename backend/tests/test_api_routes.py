@@ -132,7 +132,9 @@ def test_category_immutability_and_fk_deletion_conflict(client):
     # Create category
     res = client.post("/categories", json={"category_name": "Groceries", "category_type": "Expense"})
     assert res.status_code == 201
-    cat_id = res.json()["category_id"]
+    body = res.json()
+    cat_id = body["category_id"]
+    assert body["is_active"] is True
 
     # Attempt to change category_type via PATCH -> 422
     res = client.patch(f"/categories/{cat_id}", json={"category_type": "Income"})
@@ -157,6 +159,59 @@ def test_category_immutability_and_fk_deletion_conflict(client):
     # Category still exists
     res = client.get(f"/categories/{cat_id}")
     assert res.status_code == 200
+
+
+def test_category_list_filters_and_deactivate_rules(client):
+    food = client.post(
+        "/categories", json={"category_name": "Food", "category_type": "Expense"}
+    ).json()
+    transport = client.post(
+        "/categories", json={"category_name": "Transport", "category_type": "Expense"}
+    ).json()
+    client.post("/categories", json={"category_name": "Salary", "category_type": "Income"})
+
+    res = client.patch(f"/categories/{transport['category_id']}", json={"is_active": False})
+    assert res.status_code == 200
+    assert res.json()["is_active"] is False
+
+    expense_all = client.get("/categories", params={"category_type": "Expense", "active_only": False})
+    assert expense_all.status_code == 200
+    assert {c["category_name"] for c in expense_all.json()} == {"Food", "Transport"}
+
+    expense_active = client.get("/categories", params={"category_type": "Expense", "active_only": True})
+    assert expense_active.status_code == 200
+    assert {c["category_name"] for c in expense_active.json()} == {"Food"}
+
+    duplicate = client.post(
+        "/categories", json={"category_name": "food", "category_type": "Expense"}
+    )
+    assert duplicate.status_code == 409
+
+    member = client.post(
+        "/members",
+        json={
+            "full_name": "Bill Owner",
+            "email": "bill-owner@example.com",
+            "password": "secretPassword123",
+            "role": "Admin",
+        },
+    ).json()
+    bill = client.post(
+        "/bills",
+        json={
+            "bill_name": "Electricity",
+            "amount_due": "150.00",
+            "due_date": "2026-12-01",
+            "recurrence": "Monthly",
+            "category_id": food["category_id"],
+        },
+    )
+    assert bill.status_code == 201
+
+    blocked = client.patch(f"/categories/{food['category_id']}", json={"is_active": False})
+    assert blocked.status_code == 409
+    assert "active bill" in blocked.json()["detail"].lower()
+    assert member["member_id"] > 0
 
 
 def test_transaction_reads_and_date_filters(client):
