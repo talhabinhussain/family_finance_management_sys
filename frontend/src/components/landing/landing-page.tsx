@@ -16,6 +16,8 @@ import {
   Wallet,
 } from "lucide-react"
 import { Logo } from "@/components/brand/logo"
+import { FamilyActivity } from "@/components/landing/family-activity"
+import { ProductShowcase } from "@/components/landing/product-showcase"
 import { buttonVariants } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import "./landing.css"
@@ -237,6 +239,8 @@ export function LandingPage() {
       <main>
         <Hero />
         <Features />
+        <ProductShowcase />
+        <FamilyActivity />
         <HowItWorks />
         <Footer />
       </main>
