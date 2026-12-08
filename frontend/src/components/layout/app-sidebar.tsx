@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/sidebar"
 
 const navigation = [
-  { label: "Dashboard", href: "/", icon: LayoutDashboard },
+  { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
   { label: "Expenses", href: "/expenses", icon: Receipt },
   { label: "Income", href: "/income", icon: WalletCards },
   { label: "Bills", href: "/bills", icon: FileText },
@@ -42,7 +42,7 @@ export function AppSidebar() {
         <div className="flex items-center gap-2 px-2 py-2">
           <SidebarTrigger aria-label="Toggle navigation" />
           <Link
-            href="/"
+            href="/dashboard"
             onClick={() => setOpenMobile(false)}
             className="flex min-w-0 flex-1 flex-col gap-0.5 group-data-[collapsible=icon]:hidden"
           >
