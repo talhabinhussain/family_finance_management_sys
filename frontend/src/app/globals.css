@@ -17,6 +17,7 @@
   --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
   --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-deep: var(--sidebar-deep);
   --color-sidebar: var(--sidebar);
   --color-chart-5: var(--chart-5);
   --color-chart-4: var(--chart-4);
@@ -59,33 +60,34 @@
   --card-foreground: #0f172a;
   --popover: #ffffff;
   --popover-foreground: #0f172a;
-  --primary: #123253;
+  --primary: #078c53;
   --primary-foreground: #ffffff;
   --secondary: #eef2f7;
   --secondary-foreground: #1e293b;
   --muted: #f1f5f9;
   --muted-foreground: #64748b;
-  --accent: #eaf1f8;
-  --accent-foreground: #123253;
+  --accent: #eaf7ef;
+  --accent-foreground: #0f172a;
   --destructive: #b42318;
   --border: #e2e8f0;
   --input: #cbd5e1;
-  --ring: #315a7d;
-  --chart-1: #15803d;
+  --ring: #078c53;
+  --chart-1: #078c53;
   --chart-2: #b42318;
-  --chart-3: #123253;
+  --chart-3: #0f172a;
   --chart-4: #0f766e;
   --chart-5: #b45309;
   --radius: 0.625rem;
   --sidebar: #0b203b;
+  --sidebar-deep: #071528;
   --sidebar-foreground: #f8fafc;
-  --sidebar-primary: #315a7d;
+  --sidebar-primary: #078c53;
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: #173858;
   --sidebar-accent-foreground: #ffffff;
   --sidebar-border: #1e3a56;
-  --sidebar-ring: #93c5fd;
-  --income: #15803d;
+  --sidebar-ring: #34d399;
+  --income: #078c53;
   --expense: var(--destructive);
   --warning: #b45309;
   --warning-foreground: #92400e;
@@ -98,39 +100,33 @@
   --card-foreground: #e2e8f0;
   --popover: #111b2e;
   --popover-foreground: #e2e8f0;
-  --primary: #6aa3dc;
+  --primary: #10b981;
   --primary-foreground: #0b1220;
   --secondary: #1a2740;
   --secondary-foreground: #e2e8f0;
   --muted: #172236;
   --muted-foreground: #94a3b8;
-  --accent: #1c2b45;
+  --accent: #132d27;
   --accent-foreground: #e2e8f0;
   --destructive: #f87171;
   --border: #25334d;
   --input: #31415f;
-  --ring: #6aa3dc;
-     --chart-1: #22c55e;   /* ~7:1 on the card, richer green */
-  --chart-2: #ef4444;   /* ~4.6:1, deeper red */
+  --ring: #10b981;
+  --chart-1: #10b981;
+  --chart-2: #ef4444;
   --chart-3: #6aa3dc;
   --chart-4: #2dd4bf;
   --chart-5: #fbbf24;
-  --income: #22c55e;
-  --expense: #ef4444;
-  /* ...sidebar lines stay as they are... */
-  /* --income: #4ade34;
-  --expense: #f87171; */
-  --warning: #fbbf24;
-  --warning-foreground: #fcd34d;
   --sidebar: #070e1c;
+  --sidebar-deep: #040914;
   --sidebar-foreground: #f8fafc;
-  --sidebar-primary: #315a7d;
-  --sidebar-primary-foreground: #ffffff;
+  --sidebar-primary: #10b981;
+  --sidebar-primary-foreground: #0b1220;
   --sidebar-accent: #14233b;
   --sidebar-accent-foreground: #ffffff;
   --sidebar-border: #1a2a44;
-  --sidebar-ring: #93c5fd;
-  --income: #4ade80;
+  --sidebar-ring: #34d399;
+  --income: #10b981;
   --expense: #f87171;
   --warning: #fbbf24;
   --warning-foreground: #fcd34d;
@@ -145,5 +141,8 @@
   }
   html {
     @apply font-sans;
+  }
+  [data-sidebar="sidebar"] {
+    background-image: linear-gradient(180deg, var(--sidebar) 0%, var(--sidebar-deep) 100%);
   }
 }

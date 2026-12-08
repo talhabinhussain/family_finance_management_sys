@@ -242,6 +242,7 @@ def create_bill(session: Session, data: BillCreate) -> Bill:
     )
 
 
+
 def get_bill(session: Session, bill_id: int) -> Bill:
     bill = get_by_id(session, Bill, bill_id)
     if not bill:

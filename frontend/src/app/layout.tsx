@@ -14,8 +14,12 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "FamLedger | Family Finance Made Simple",
-  description: "Bring your household finances together with budgets, expenses, bills, and savings in one place.",
+  title: {
+    default: "FamLedger | Family Finance Made Simple",
+    template: "%s | FamLedger",
+  },
+  description:
+    "FamLedger brings household income, expenses, budgets, bills, and savings goals together in one clear place.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
