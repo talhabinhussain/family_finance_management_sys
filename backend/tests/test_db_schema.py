@@ -17,6 +17,7 @@ from tests.db_helpers import (
     make_member,
     make_savings_contribution,
     make_savings_goal,
+    make_user_account,
 )
 
 
@@ -243,35 +244,38 @@ def test_t7_account_and_name_uniqueness(session):
 
 
 def test_t8_member_constraints(session):
-    with pytest.raises(IntegrityError):
-        make_member(session, email="UPPER@EXAMPLE.COM")
-    session.rollback()
-
-    make_member(session, email="dup@example.com")
+    member_id = make_member(session, full_name="Primary Member")
+    other_member_id = make_member(session, full_name="Other Member")
     session.commit()
 
     with pytest.raises(IntegrityError):
-        make_member(session, email="dup@example.com", full_name="Other")
+        make_user_account(session, member_id=member_id, email="UPPER@EXAMPLE.COM")
+    session.rollback()
+
+    make_user_account(session, member_id=member_id, email="dup@example.com")
+    session.commit()
+
+    with pytest.raises(IntegrityError):
+        make_user_account(session, member_id=other_member_id, email="dup@example.com")
     session.rollback()
 
     with pytest.raises(IntegrityError):
-        make_member(session, email="role@example.com", role="Guest")
+        make_member(session, role="Guest")
     session.rollback()
 
     with pytest.raises(IntegrityError):
         make_member(
             session,
-            email="future@example.com",
             date_of_birth=date.today() + timedelta(days=1),
         )
     session.rollback()
 
     with pytest.raises(IntegrityError):
-        make_member(session, email="blank@example.com", full_name="   ")
+        make_member(session, full_name="   ")
     session.rollback()
 
 
 def test_t9_varchar_length_limit(session):
     with pytest.raises(DBAPIError):
-        make_member(session, full_name="x" * 101, email="long@example.com")
+        make_member(session, full_name="x" * 101)
     session.rollback()

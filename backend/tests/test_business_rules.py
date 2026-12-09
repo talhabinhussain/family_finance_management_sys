@@ -13,7 +13,7 @@ from src.services.unit_of_work import execute
 
 
 def create_setup(session):
-    member = Member(full_name="Test Member", email="test@example.com", password_hash="hash", role="Admin")
+    member = Member(full_name="Test Member", role="Admin")
     account = Account(
         account_name="Test Account",
         account_type="Cash",

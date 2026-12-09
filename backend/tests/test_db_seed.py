@@ -17,12 +17,15 @@ def test_t21_seeded_database_is_reconciled_and_complete():
         counts = {
             table: session.execute(text(f"SELECT count(*) FROM {table}")).scalar_one()
             for table in (
-                "member", "account", "category", "income_source", "income", "expense",
-                "budget", "bill", "bill_payment", "savings_goal", "savings_contribution",
+                "household", "member", "user_account", "account", "category", "income_source",
+                "income", "expense", "budget", "bill", "bill_payment", "savings_goal",
+                "savings_contribution",
             )
         }
         assert counts == {
+            "household": 1,
             "member": 4,
+            "user_account": 4,
             "account": 3,
             "category": 8,
             "income_source": 3,
@@ -38,6 +41,15 @@ def test_t21_seeded_database_is_reconciled_and_complete():
         assert session.execute(
             text("SELECT count(*) FROM v_account_reconciliation WHERE NOT is_reconciled")
         ).scalar_one() == 0
+
+        for view_name in ("v_account_reconciliation", "v_bill_schedule", "v_monthly_income_vs_expense"):
+            household_ids = session.execute(
+                text(f"SELECT DISTINCT household_id FROM {view_name}")
+            ).scalars().all()
+            assert household_ids == [1]
+
+        assert session.execute(text("SELECT count(*) FROM v_account_reconciliation")).scalar_one() == 3
+        assert session.execute(text("SELECT count(*) FROM v_monthly_income_vs_expense")).scalar_one() == 3
 
         overdue = run_report(session, "overdue_bills", {"as_of": date.today()})
         upcoming = run_report(session, "upcoming_bills", {"as_of": date.today(), "days_ahead": None})

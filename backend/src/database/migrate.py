@@ -15,9 +15,9 @@ def database_url() -> str:
     from dotenv import load_dotenv
 
     load_dotenv(ROOT / ".env")
-    url = os.getenv("TEST_DB") or os.getenv("TEST_DB_URL") or os.getenv("DATABASE_URL")
+    url = os.getenv("DATABASE_URL")
     if not url:
-        raise RuntimeError("TEST_DB, TEST_DB_URL, or DATABASE_URL must be set in the environment or .env file")
+        raise RuntimeError("DATABASE_URL must be set in the environment or .env file")
     return url.replace("postgresql+psycopg://", "postgresql://", 1)
 
 

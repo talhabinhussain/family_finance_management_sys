@@ -117,7 +117,7 @@ def test_t14_budget_statuses(session):
 
 def test_t15_member_spending_having_and_zero_member(session):
     member_id = make_member(session)
-    zero_member_id = make_member(session, email="zero@example.com", full_name="Zero Member")
+    zero_member_id = make_member(session, full_name="Zero Member")
     account_id = make_account(session, owner_member_id=member_id)
     category_id = make_category(session)
     make_expense(session, member_id=member_id, account_id=account_id, category_id=category_id, amount=Decimal("100"))

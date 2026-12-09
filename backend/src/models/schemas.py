@@ -5,7 +5,6 @@ from typing import Annotated, Literal
 from pydantic import (
     ConfigDict,
     Field as PydanticField,
-    SecretStr,
     StringConstraints,
     field_validator,
     model_validator,
@@ -17,16 +16,6 @@ from src.models.tables import AccountType, CategoryType, MemberRole, Recurrence
 
 Name100 = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
 Name50 = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=50)]
-Email = Annotated[
-    str,
-    StringConstraints(
-        strip_whitespace=True,
-        to_lower=True,
-        min_length=1,
-        max_length=254,
-        pattern=r"^[^@\s]+@[^@\s]+$",
-    ),
-]
 Description = Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)]
 
 
@@ -42,8 +31,6 @@ class PatchBase(SQLModel):
 
 class MemberCreate(SQLModel):
     full_name: Name100
-    email: Email
-    password: SecretStr
     role: MemberRole
     date_of_birth: date | None = None
 
@@ -59,7 +46,6 @@ class MemberRead(SQLModel):
     model_config = ConfigDict(from_attributes=True)
     member_id: int
     full_name: str
-    email: str
     role: str
     date_of_birth: date | None
     is_active: bool
@@ -67,7 +53,6 @@ class MemberRead(SQLModel):
 
 class MemberUpdate(PatchBase):
     full_name: Name100 | None = None
-    email: Email | None = None
     role: MemberRole | None = None
     date_of_birth: date | None = None
     is_active: bool | None = None

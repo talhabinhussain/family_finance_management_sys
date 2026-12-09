@@ -41,9 +41,13 @@ backend/
   tests/               PostgreSQL-backed tests
 ```
 
-This is a single-household design with 11 tables: `member`, `account`, `category`, `income_source`, `bill`, `savings_goal`, `budget`, `income`, `expense`, `bill_payment`, and `savings_contribution`. The optional `family` table is not used.
+This is a multi-household-ready design with 13 tables: `household`, `member`, `user_account`, `account`, `category`, `income_source`, `bill`, `savings_goal`, `budget`, `income`, `expense`, `bill_payment`, and `savings_contribution`.
 
-All money is `NUMERIC(12,2)`/`Decimal`. Accounts have an `opening_balance`; financial writes update balances and insert related rows in one transaction. Member passwords are immediately hashed with Argon2id and never returned. Authentication and login are deferred.
+- `member` is a household family profile (`full_name`, `role`, `date_of_birth`, `is_active`). Family profiles do not require login credentials.
+- `user_account` stores optional login credentials (`member_id`, globally unique lowercase `email`, `password_hash`) with a zero-or-one relationship to `member`.
+- Migration `008_households.sql` introduces `household` and `user_account`, scopes the seven parent tables (`member`, `account`, `category`, `income_source`, `bill`, `savings_goal`, `budget`) to `household_id`, migrates legacy `member` credentials into `user_account` with validation, adds composite ownership foreign keys, and exposes `household_id` on the three reporting views.
+
+All money is `NUMERIC(12,2)`/`Decimal`. Accounts have an `opening_balance`; financial writes update balances and insert related rows in one transaction. Password hashes are stored only in `user_account`, never plaintext. Authentication and tenant-isolated endpoints are deferred to the next backend authentication specification.
 
 The database includes the `v_monthly_income_vs_expense`, `v_bill_schedule`, and `v_account_reconciliation` views, plus category-type and transaction-integrity triggers.
 
@@ -65,7 +69,7 @@ API documentation is available at `/docs`. Setup resources provide CRUD and part
 - `upcoming-bills`
 - `account-balances`
 
-Database tests require `TEST_DATABASE_URL`; otherwise they are skipped. Tests abort if it equals `DATABASE_URL`.
+Database tests require `TEST_DATABASE_URL` and exit immediately if it is unset or matches `DATABASE_URL` (fail-fast safety; never falls back to `DATABASE_URL`, `TEST_DB`, or `TEST_DB_URL`).
 
 ```bash
 uv run python -m src.database.migrate

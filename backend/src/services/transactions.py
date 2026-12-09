@@ -4,9 +4,10 @@ from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session
 
 from src.models.schemas import BillPaymentCreate, ExpenseCreate, IncomeCreate, SavingsContributionCreate
-from src.models.tables import Bill, BillPayment, Category, Expense, Income, SavingsContribution, SavingsGoal
+from src.models.tables import BillPayment, Category, Expense, Income, SavingsContribution
 from src.repositories.transactions import (
-    budget_limit, category, get_bill_payment, get_expense, get_income, get_savings_contribution,
+    account, bill, budget_limit, category, get_bill_payment, get_expense, get_income,
+    get_savings_contribution, income_source, member, savings_goal,
     is_bill_period_scheduled, list_bill_payments, list_expenses, list_income,
     list_savings_contributions,
     monthly_expense_total, update_balance,
@@ -15,14 +16,12 @@ from src.services.errors import ConflictError, NotFoundError, ServiceError, Vali
 
 
 def _member_and_account(session: Session, member_id: int, account_id: int):
-    from src.models.tables import Account, Member
-
-    member = session.get(Member, member_id)
-    if not member:
+    member_record = member(session, member_id)
+    if not member_record:
         raise NotFoundError("Member not found")
-    if not member.is_active:
+    if not member_record.is_active:
         raise ServiceError("Member is inactive")
-    if not session.get(Account, account_id):
+    if not account(session, account_id):
         raise NotFoundError("Account not found")
 
 
@@ -33,6 +32,8 @@ def create_income(session: Session, data: IncomeCreate) -> Income:
         raise NotFoundError("Category not found")
     if cat.category_type != "Income":
         raise ServiceError("Income requires an Income category")
+    if not income_source(session, data.income_source_id):
+        raise NotFoundError("Income source not found")
     income = Income.model_validate(data)
     session.add(income)
     if not update_balance(session, data.account_id, data.amount, True):
@@ -75,14 +76,14 @@ def create_expense(session: Session, data: ExpenseCreate):
 def create_bill_payment(session: Session, data: BillPaymentCreate):
     if data.period_month.day != 1:
         raise ServiceError("period_month must be the first day of a month")
-    bill = session.get(Bill, data.bill_id)
-    if not bill:
+    bill_record = bill(session, data.bill_id)
+    if not bill_record:
         raise NotFoundError("Bill not found")
-    if not bill.is_active:
+    if not bill_record.is_active:
         raise ServiceError("Bill is not active")
     if not is_bill_period_scheduled(session, data.bill_id, data.period_month):
         raise ServiceError("period_month is not a scheduled due period for this bill")
-    if data.category_id != bill.category_id:
+    if data.category_id != bill_record.category_id:
         raise ServiceError("Bill payment category must match the bill category")
     expense, warning, over = _expense(session, data.member_id, data.account_id, data.category_id, data.amount, data.transaction_date, data.description)
     payment = BillPayment(bill_id=data.bill_id, expense_id=expense.expense_id, period_month=data.period_month)
@@ -96,10 +97,10 @@ def create_bill_payment(session: Session, data: BillPaymentCreate):
 
 def create_savings_contribution(session: Session, data: SavingsContributionCreate):
     _member_and_account(session, data.member_id, data.account_id)
-    goal = session.get(SavingsGoal, data.goal_id)
-    if not goal:
+    goal_record = savings_goal(session, data.goal_id)
+    if not goal_record:
         raise NotFoundError("Savings goal not found")
-    if not goal.is_active:
+    if not goal_record.is_active:
         raise ServiceError("Savings goal is not active")
     contribution = SavingsContribution.model_validate(data)
     session.add(contribution)

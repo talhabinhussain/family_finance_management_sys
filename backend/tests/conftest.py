@@ -7,18 +7,17 @@ from dotenv import load_dotenv
 ROOT = Path(__file__).resolve().parents[1]
 load_dotenv(ROOT / ".env")
 
-_original_database_url = os.getenv("DATABASE_URL")
-_test_database_url = os.getenv("TEST_DATABASE_URL")
+def _norm(url: str | None) -> str:
+    return (url or "").replace("postgresql+psycopg://", "postgresql://", 1)
 
-if not _test_database_url:
-    pytest.skip("TEST_DATABASE_URL is required for PostgreSQL tests", allow_module_level=True)
 
-if _original_database_url and _original_database_url == _test_database_url:
-    pytest.exit("TEST_DATABASE_URL must not equal DATABASE_URL")
+_test_url = os.getenv("TEST_DATABASE_URL")
+if not _test_url:
+    pytest.exit("TEST_DATABASE_URL is required; tests never use DATABASE_URL", returncode=2)
+if _norm(_test_url) == _norm(os.getenv("DATABASE_URL")):
+    pytest.exit("TEST_DATABASE_URL must not equal DATABASE_URL", returncode=2)
 
-os.environ["DATABASE_URL"] = _test_database_url
-os.environ["TEST_DB"] = _test_database_url
-os.environ["TEST_DB_URL"] = _test_database_url
+os.environ["DATABASE_URL"] = _test_url
 
 
 @pytest.fixture(scope="session", autouse=True)
@@ -26,7 +25,7 @@ def migrated_database():
     os.environ["ALLOW_DB_RESET"] = "true"
     from src.database.migrate import run
 
-    run(reset=True, url=_test_database_url)
+    run(reset=True, url=_test_url)
     yield
 
 
@@ -39,9 +38,11 @@ def clean_db(migrated_database):
         connection.execute(
             text(
                 """
-                TRUNCATE member, account, category, income_source, bill, savings_goal,
-                         budget, income, expense, bill_payment, savings_contribution
-                RESTART IDENTITY CASCADE
+                TRUNCATE household, member, user_account, account, category, income_source, bill,
+                         savings_goal, budget, income, expense, bill_payment, savings_contribution
+                RESTART IDENTITY CASCADE;
+                INSERT INTO household (household_id, name) VALUES (1, 'Khan Household');
+                SELECT setval(pg_get_serial_sequence('household', 'household_id'), 1, true);
                 """
             )
         )

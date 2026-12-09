@@ -30,8 +30,6 @@ def test_member_crud_and_patch(client):
     # Create member
     payload = {
         "full_name": "Alice Tester",
-        "email": "alice@example.com",
-        "password": "secretPassword123",
         "role": "Admin",
         "date_of_birth": "1990-01-01",
     }
@@ -40,7 +38,7 @@ def test_member_crud_and_patch(client):
     member = res.json()
     member_id = member["member_id"]
     assert member["full_name"] == "Alice Tester"
-    assert member["email"] == "alice@example.com"
+    assert "email" not in member
     assert "password_hash" not in member
     assert "password" not in member
     assert member["is_active"] is True
@@ -72,7 +70,7 @@ def test_member_crud_and_patch(client):
     assert res.status_code == 200
     updated = res.json()
     assert updated["full_name"] == "Alice Updated"
-    assert updated["email"] == "alice@example.com"  # unchanged
+    assert updated["role"] == "Admin"  # unchanged
     assert updated["is_active"] is False
 
 
@@ -80,7 +78,7 @@ def test_account_crud_and_balance_immutability(client):
     # Create member
     m_res = client.post(
         "/members",
-        json={"full_name": "Bob Member", "email": "bob@example.com", "password": "pass", "role": "Earning Member"},
+        json={"full_name": "Bob Member", "role": "Earning Member"},
     )
     assert m_res.status_code == 201
     member_id = m_res.json()["member_id"]
@@ -191,8 +189,6 @@ def test_category_list_filters_and_deactivate_rules(client):
         "/members",
         json={
             "full_name": "Bill Owner",
-            "email": "bill-owner@example.com",
-            "password": "secretPassword123",
             "role": "Admin",
         },
     ).json()
@@ -218,7 +214,7 @@ def test_transaction_reads_and_date_filters(client):
     # Setup member, account, categories, income source
     m_res = client.post(
         "/members",
-        json={"full_name": "Tx User", "email": "tx@example.com", "password": "pass", "role": "Earning Member"},
+        json={"full_name": "Tx User", "role": "Earning Member"},
     )
     assert m_res.status_code == 201
     m = m_res.json()
@@ -299,7 +295,7 @@ def test_transaction_reads_and_date_filters(client):
 def test_savings_contribution_crud_and_read(client):
     m_res = client.post(
         "/members",
-        json={"full_name": "Saver", "email": "saver@example.com", "password": "pass", "role": "Earning Member"},
+        json={"full_name": "Saver", "role": "Earning Member"},
     )
     assert m_res.status_code == 201
     m = m_res.json()

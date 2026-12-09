@@ -4,15 +4,46 @@ from decimal import Decimal
 from sqlalchemy import text
 from sqlmodel import Session, select
 
-from src.models.tables import Account, BillPayment, Category, Expense, Income, SavingsContribution
+from src.models.tables import (
+    Account,
+    Bill,
+    BillPayment,
+    Category,
+    Expense,
+    Income,
+    IncomeSource,
+    Member,
+    SavingsContribution,
+    SavingsGoal,
+)
 
 
 def account_exists(session: Session, account_id: int) -> bool:
     return session.get(Account, account_id) is not None
 
 
+def member(session: Session, member_id: int) -> Member | None:
+    return session.get(Member, member_id)
+
+
+def account(session: Session, account_id: int) -> Account | None:
+    return session.get(Account, account_id)
+
+
 def category(session: Session, category_id: int) -> Category | None:
     return session.get(Category, category_id)
+
+
+def income_source(session: Session, income_source_id: int) -> IncomeSource | None:
+    return session.get(IncomeSource, income_source_id)
+
+
+def bill(session: Session, bill_id: int) -> Bill | None:
+    return session.get(Bill, bill_id)
+
+
+def savings_goal(session: Session, goal_id: int) -> SavingsGoal | None:
+    return session.get(SavingsGoal, goal_id)
 
 
 def update_balance(session: Session, account_id: int, amount: Decimal, increase: bool) -> bool:

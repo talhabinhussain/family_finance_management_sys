@@ -5,29 +5,69 @@ from sqlalchemy import text
 from sqlmodel import Session
 
 
-def make_member(
+def make_household(
     session: Session,
     *,
-    full_name: str = "Test Member",
-    email: str = "test@example.com",
-    password_hash: str = "hash",
-    role: str = "Admin",
-    date_of_birth: date | None = None,
+    name: str = "Other Household",
 ) -> int:
     return session.execute(
         text(
             """
-            INSERT INTO member (full_name, email, password_hash, role, date_of_birth)
-            VALUES (:full_name, :email, :password_hash, :role, :date_of_birth)
+            INSERT INTO household (name)
+            VALUES (:name)
+            RETURNING household_id
+            """
+        ),
+        {"name": name},
+    ).scalar_one()
+
+
+def make_member(
+    session: Session,
+    *,
+    full_name: str = "Test Member",
+    role: str = "Admin",
+    date_of_birth: date | None = None,
+    household_id: int = 1,
+    is_active: bool = True,
+) -> int:
+    return session.execute(
+        text(
+            """
+            INSERT INTO member (household_id, full_name, role, date_of_birth, is_active)
+            VALUES (:household_id, :full_name, :role, :date_of_birth, :is_active)
             RETURNING member_id
             """
         ),
         {
+            "household_id": household_id,
             "full_name": full_name,
-            "email": email,
-            "password_hash": password_hash,
             "role": role,
             "date_of_birth": date_of_birth,
+            "is_active": is_active,
+        },
+    ).scalar_one()
+
+
+def make_user_account(
+    session: Session,
+    *,
+    member_id: int,
+    email: str = "test@example.com",
+    password_hash: str = "hash",
+) -> int:
+    return session.execute(
+        text(
+            """
+            INSERT INTO user_account (member_id, email, password_hash)
+            VALUES (:member_id, :email, :password_hash)
+            RETURNING user_id
+            """
+        ),
+        {
+            "member_id": member_id,
+            "email": email,
+            "password_hash": password_hash,
         },
     ).scalar_one()
 
@@ -40,16 +80,18 @@ def make_account(
     owner_member_id: int | None = None,
     opening_balance: Decimal = Decimal("0"),
     balance: Decimal = Decimal("1000"),
+    household_id: int = 1,
 ) -> int:
     return session.execute(
         text(
             """
-            INSERT INTO account (account_name, account_type, owner_member_id, opening_balance, balance)
-            VALUES (:account_name, :account_type, :owner_member_id, :opening_balance, :balance)
+            INSERT INTO account (household_id, account_name, account_type, owner_member_id, opening_balance, balance)
+            VALUES (:household_id, :account_name, :account_type, :owner_member_id, :opening_balance, :balance)
             RETURNING account_id
             """
         ),
         {
+            "household_id": household_id,
             "account_name": account_name,
             "account_type": account_type,
             "owner_member_id": owner_member_id,
@@ -64,29 +106,39 @@ def make_category(
     *,
     category_name: str = "Food",
     category_type: str = "Expense",
+    household_id: int = 1,
 ) -> int:
     return session.execute(
         text(
             """
-            INSERT INTO category (category_name, category_type)
-            VALUES (:category_name, :category_type)
+            INSERT INTO category (household_id, category_name, category_type)
+            VALUES (:household_id, :category_name, :category_type)
             RETURNING category_id
             """
         ),
-        {"category_name": category_name, "category_type": category_type},
+        {
+            "household_id": household_id,
+            "category_name": category_name,
+            "category_type": category_type,
+        },
     ).scalar_one()
 
 
-def make_income_source(session: Session, *, source_name: str = "Employer") -> int:
+def make_income_source(
+    session: Session,
+    *,
+    source_name: str = "Employer",
+    household_id: int = 1,
+) -> int:
     return session.execute(
         text(
             """
-            INSERT INTO income_source (source_name)
-            VALUES (:source_name)
+            INSERT INTO income_source (household_id, source_name)
+            VALUES (:household_id, :source_name)
             RETURNING income_source_id
             """
         ),
-        {"source_name": source_name},
+        {"household_id": household_id, "source_name": source_name},
     ).scalar_one()
 
 
@@ -98,16 +150,18 @@ def make_bill(
     due_date: date = date(2026, 9, 15),
     recurrence: str = "Monthly",
     category_id: int,
+    household_id: int = 1,
 ) -> int:
     return session.execute(
         text(
             """
-            INSERT INTO bill (bill_name, amount_due, due_date, recurrence, category_id)
-            VALUES (:bill_name, :amount_due, :due_date, :recurrence, :category_id)
+            INSERT INTO bill (household_id, bill_name, amount_due, due_date, recurrence, category_id)
+            VALUES (:household_id, :bill_name, :amount_due, :due_date, :recurrence, :category_id)
             RETURNING bill_id
             """
         ),
         {
+            "household_id": household_id,
             "bill_name": bill_name,
             "amount_due": amount_due,
             "due_date": due_date,
@@ -123,16 +177,18 @@ def make_savings_goal(
     goal_name: str = "Emergency Fund",
     target_amount: Decimal = Decimal("1000"),
     created_by_member_id: int,
+    household_id: int = 1,
 ) -> int:
     return session.execute(
         text(
             """
-            INSERT INTO savings_goal (goal_name, target_amount, created_by_member_id)
-            VALUES (:goal_name, :target_amount, :created_by_member_id)
+            INSERT INTO savings_goal (household_id, goal_name, target_amount, created_by_member_id)
+            VALUES (:household_id, :goal_name, :target_amount, :created_by_member_id)
             RETURNING goal_id
             """
         ),
         {
+            "household_id": household_id,
             "goal_name": goal_name,
             "target_amount": target_amount,
             "created_by_member_id": created_by_member_id,
@@ -146,16 +202,18 @@ def make_budget(
     category_id: int,
     budget_month: date = date(2026, 9, 1),
     limit_amount: Decimal = Decimal("500"),
+    household_id: int = 1,
 ) -> int:
     return session.execute(
         text(
             """
-            INSERT INTO budget (category_id, budget_month, limit_amount)
-            VALUES (:category_id, :budget_month, :limit_amount)
+            INSERT INTO budget (household_id, category_id, budget_month, limit_amount)
+            VALUES (:household_id, :category_id, :budget_month, :limit_amount)
             RETURNING budget_id
             """
         ),
         {
+            "household_id": household_id,
             "category_id": category_id,
             "budget_month": budget_month,
             "limit_amount": limit_amount,

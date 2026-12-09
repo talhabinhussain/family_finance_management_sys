@@ -31,8 +31,6 @@ def create_member(session):
             session,
             MemberCreate(
                 full_name="Service Member",
-                email="service@example.com",
-                password="password",
                 role="Admin",
             ),
         ),

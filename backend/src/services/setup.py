@@ -1,6 +1,5 @@
-from argon2 import PasswordHasher
 from sqlalchemy.exc import IntegrityError
-from sqlmodel import Session, select
+from sqlmodel import Session
 
 from src.models.schemas import (
     AccountCreate, AccountUpdate, BillCreate, BillUpdate, BudgetCreate, BudgetUpdate,
@@ -8,10 +7,19 @@ from src.models.schemas import (
     MemberCreate, MemberUpdate, SavingsGoalCreate, SavingsGoalUpdate,
 )
 from src.models.tables import Account, Bill, Budget, Category, CategoryType, IncomeSource, Member, SavingsGoal
-from src.repositories.crud import create, delete, get_by_id, list_all, update
+from src.repositories.crud import create, delete, list_all, update
+from src.repositories.setup import (
+    get_account as repo_get_account,
+    get_bill as repo_get_bill,
+    get_budget as repo_get_budget,
+    get_category as repo_get_category,
+    get_income_source as repo_get_income_source,
+    get_member as repo_get_member,
+    get_savings_goal as repo_get_savings_goal,
+    has_active_bill_for_category,
+    list_categories as repo_list_categories,
+)
 from src.services.errors import ConflictError, NotFoundError, ServiceError
-
-password_hasher = PasswordHasher()
 
 
 def _create(session: Session, item):
@@ -42,8 +50,6 @@ def _delete(session: Session, item):
 def create_member(session: Session, data: MemberCreate) -> Member:
     member = Member(
         full_name=data.full_name,
-        email=data.email,
-        password_hash=password_hasher.hash(data.password.get_secret_value()),
         role=data.role.value,
         date_of_birth=data.date_of_birth,
     )
@@ -51,7 +57,7 @@ def create_member(session: Session, data: MemberCreate) -> Member:
 
 
 def get_member(session: Session, member_id: int) -> Member:
-    member = get_by_id(session, Member, member_id)
+    member = repo_get_member(session, member_id)
     if not member:
         raise NotFoundError("Member not found")
     return member
@@ -70,7 +76,7 @@ def update_member(session: Session, member_id: int, data: MemberUpdate) -> Membe
 
 
 def create_account(session: Session, data: AccountCreate) -> Account:
-    if data.owner_member_id is not None and not get_by_id(session, Member, data.owner_member_id):
+    if data.owner_member_id is not None and not repo_get_member(session, data.owner_member_id):
         raise NotFoundError("Owner member not found")
     account = Account(
         account_name=data.account_name,
@@ -83,7 +89,7 @@ def create_account(session: Session, data: AccountCreate) -> Account:
 
 
 def get_account(session: Session, account_id: int) -> Account:
-    account = get_by_id(session, Account, account_id)
+    account = repo_get_account(session, account_id)
     if not account:
         raise NotFoundError("Account not found")
     return account
@@ -97,7 +103,7 @@ def update_account(session: Session, account_id: int, data: AccountUpdate) -> Ac
     account = get_account(session, account_id)
     values = data.model_dump(exclude_unset=True)
     if "owner_member_id" in values and values["owner_member_id"] is not None:
-        if not get_by_id(session, Member, values["owner_member_id"]):
+        if not repo_get_member(session, values["owner_member_id"]):
             raise NotFoundError("Owner member not found")
     if "account_type" in values and hasattr(values["account_type"], "value"):
         values["account_type"] = values["account_type"].value
@@ -125,7 +131,7 @@ def create_category(session: Session, data: CategoryCreate) -> Category:
 
 
 def get_category(session: Session, category_id: int) -> Category:
-    cat = get_by_id(session, Category, category_id)
+    cat = repo_get_category(session, category_id)
     if not cat:
         raise NotFoundError("Category not found")
     return cat
@@ -136,22 +142,18 @@ def list_categories(
     category_type: CategoryType | None = None,
     active_only: bool = False,
 ) -> list[Category]:
-    statement = select(Category)
-    if category_type is not None:
-        statement = statement.where(Category.category_type == category_type.value)
-    if active_only:
-        statement = statement.where(Category.is_active.is_(True))
-    return list(session.exec(statement).all())
+    return repo_list_categories(
+        session,
+        category_type.value if category_type is not None else None,
+        active_only,
+    )
 
 
 def update_category(session: Session, category_id: int, data: CategoryUpdate) -> Category:
     cat = get_category(session, category_id)
     values = data.model_dump(exclude_unset=True)
     if values.get("is_active") is False:
-        active_bill = session.exec(
-            select(Bill).where(Bill.category_id == category_id, Bill.is_active.is_(True))
-        ).first()
-        if active_bill is not None:
+        if has_active_bill_for_category(session, category_id):
             raise ConflictError("Cannot deactivate: an active bill uses this category")
     try:
         return update(session, cat, values)
@@ -170,7 +172,7 @@ def create_income_source(session: Session, data: IncomeSourceCreate) -> IncomeSo
 
 
 def get_income_source(session: Session, source_id: int) -> IncomeSource:
-    source = get_by_id(session, IncomeSource, source_id)
+    source = repo_get_income_source(session, source_id)
     if not source:
         raise NotFoundError("Income source not found")
     return source
@@ -194,7 +196,7 @@ def delete_income_source(session: Session, source_id: int) -> None:
 def create_budget(session: Session, data: BudgetCreate) -> Budget:
     if data.budget_month.day != 1:
         raise ServiceError("budget_month must be the first day of a month")
-    category = session.get(Category, data.category_id)
+    category = repo_get_category(session, data.category_id)
     if not category:
         raise NotFoundError("Category not found")
     if category.category_type != "Expense":
@@ -203,7 +205,7 @@ def create_budget(session: Session, data: BudgetCreate) -> Budget:
 
 
 def get_budget(session: Session, budget_id: int) -> Budget:
-    budget = get_by_id(session, Budget, budget_id)
+    budget = repo_get_budget(session, budget_id)
     if not budget:
         raise NotFoundError("Budget not found")
     return budget
@@ -225,7 +227,7 @@ def delete_budget(session: Session, budget_id: int) -> None:
 
 
 def create_bill(session: Session, data: BillCreate) -> Bill:
-    category = session.get(Category, data.category_id)
+    category = repo_get_category(session, data.category_id)
     if not category:
         raise NotFoundError("Category not found")
     if category.category_type != "Expense":
@@ -244,7 +246,7 @@ def create_bill(session: Session, data: BillCreate) -> Bill:
 
 
 def get_bill(session: Session, bill_id: int) -> Bill:
-    bill = get_by_id(session, Bill, bill_id)
+    bill = repo_get_bill(session, bill_id)
     if not bill:
         raise NotFoundError("Bill not found")
     return bill
@@ -263,13 +265,13 @@ def update_bill(session: Session, bill_id: int, data: BillUpdate) -> Bill:
 
 
 def create_savings_goal(session: Session, data: SavingsGoalCreate) -> SavingsGoal:
-    if not session.get(Member, data.created_by_member_id):
+    if not repo_get_member(session, data.created_by_member_id):
         raise NotFoundError("Member not found")
     return _create(session, SavingsGoal.model_validate(data))
 
 
 def get_savings_goal(session: Session, goal_id: int) -> SavingsGoal:
-    goal = get_by_id(session, SavingsGoal, goal_id)
+    goal = repo_get_savings_goal(session, goal_id)
     if not goal:
         raise NotFoundError("Savings goal not found")
     return goal

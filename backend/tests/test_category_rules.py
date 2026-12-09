@@ -24,8 +24,6 @@ def _member(session):
             session,
             MemberCreate(
                 full_name="Category Tester",
-                email="category@example.com",
-                password="password",
                 role="Admin",
             ),
         ),

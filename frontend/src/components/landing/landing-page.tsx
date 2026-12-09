@@ -7,7 +7,6 @@ import {
   Check,
   CircleDollarSign,
   ClipboardList,
-  Code2,
   HeartHandshake,
   Landmark,
   ReceiptText,
@@ -49,17 +48,11 @@ function Header() {
           <a href="#how-it-works">How it works</a>
         </nav>
         <div className="landing-nav-actions">
-          <a
-            className="landing-github"
-            href="https://github.com/talhabinhussain/family_finance_management_sys"
-            target="_blank"
-            rel="noreferrer"
-            aria-label="View GitHub repository"
-          >
-            <Code2 size={21} />
-          </a>
-          <Link className={cn(buttonVariants({ variant: "default", size: "lg" }), "px-4 font-semibold")} href="/dashboard">
-            Open App <ArrowRight size={16} />
+          <Link className={cn(buttonVariants({ variant: "ghost", size: "lg" }), "px-3 font-semibold")} href="/login">
+            Log in
+          </Link>
+          <Link className={cn(buttonVariants({ variant: "default", size: "lg" }), "px-4 font-semibold")} href="/signup">
+            Sign up <ArrowRight size={16} />
           </Link>
         </div>
       </div>
@@ -130,7 +123,7 @@ function Hero() {
           and work towards your goals with a clearer view of your money.
         </p>
         <div className="hero-actions">
-          <Link className={cn(buttonVariants({ variant: "default", size: "lg" }), "h-12 px-6 text-[15px] font-semibold")} href="/dashboard">
+          <Link className={cn(buttonVariants({ variant: "default", size: "lg" }), "h-12 px-6 text-[15px] font-semibold")} href="/signup">
             Get Started <ArrowRight size={18} />
           </Link>
           <a className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-12 px-6 text-[15px] font-semibold")} href="#features">
