@@ -15,6 +15,7 @@ import {
   Users,
   WalletCards,
 } from "lucide-react";
+import { useAuth } from "@/components/auth/auth-provider";
 import { Logo } from "@/components/brand/logo";
 import {
   Sidebar,
@@ -48,6 +49,7 @@ const navigation = [
 export function AppSidebar() {
   const pathname = usePathname();
   const { setOpenMobile } = useSidebar();
+  const { user } = useAuth();
 
   return (
     <Sidebar collapsible="icon">
@@ -96,7 +98,9 @@ export function AppSidebar() {
         </SidebarGroup>
       </SidebarContent>
       <SidebarFooter className="border-t border-sidebar-border p-4 group-data-[collapsible=icon]:hidden">
-        <p className="text-xs text-sidebar-foreground/60"></p>
+        <p className="truncate text-xs text-sidebar-foreground/60">
+          {user?.household_name ?? ""}
+        </p>
       </SidebarFooter>
     </Sidebar>
   );

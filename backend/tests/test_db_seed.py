@@ -51,9 +51,9 @@ def test_t21_seeded_database_is_reconciled_and_complete():
         assert session.execute(text("SELECT count(*) FROM v_account_reconciliation")).scalar_one() == 3
         assert session.execute(text("SELECT count(*) FROM v_monthly_income_vs_expense")).scalar_one() == 3
 
-        overdue = run_report(session, "overdue_bills", {"as_of": date.today()})
-        upcoming = run_report(session, "upcoming_bills", {"as_of": date.today(), "days_ahead": None})
-        budgets = run_report(session, "budget_vs_actual", {"start_month": None, "end_month": None})
+        overdue = run_report(session, "overdue_bills", {"household_id": 1, "as_of": date.today()})
+        upcoming = run_report(session, "upcoming_bills", {"household_id": 1, "as_of": date.today(), "days_ahead": None})
+        budgets = run_report(session, "budget_vs_actual", {"household_id": 1, "start_month": None, "end_month": None})
 
         assert overdue
         assert upcoming

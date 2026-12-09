@@ -4,7 +4,7 @@ import inspect
 
 import pytest
 
-from src.routers import accounts, categories, members, reports, setup, transactions
+from src.routers import accounts, auth, categories, members, reports, setup, transactions
 
 
 def test_architecture_routers_do_not_import_repositories():
@@ -16,6 +16,7 @@ def test_architecture_routers_do_not_import_repositories():
         setup,
         transactions,
         reports,
+        auth,
     ]:
         source = inspect.getsource(router_module)
         assert "src.repositories" not in source, f"{router_module.__name__} imports from src.repositories directly!"

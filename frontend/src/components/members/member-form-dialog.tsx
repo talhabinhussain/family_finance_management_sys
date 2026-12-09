@@ -38,13 +38,6 @@ const memberFormSchema = z.object({
     .trim()
     .min(1, "Full name is required")
     .max(100, "Full name must be at most 100 characters"),
-  email: z
-    .string()
-    .trim()
-    .min(1, "Email is required")
-    .email("Invalid email address")
-    .max(254, "Email must be at most 254 characters"),
-  password: z.string().optional(),
   role: z.enum(["Admin", "Earning Member", "Dependent"] satisfies [MemberRole, ...MemberRole[]], {
     message: "Role is required",
   }),
@@ -62,8 +55,6 @@ type MemberFormData = z.infer<typeof memberFormSchema>
 
 const DEFAULT_VALUES: MemberFormData = {
   full_name: "",
-  email: "",
-  password: "",
   role: "Dependent",
   date_of_birth: "",
   is_active: true,
@@ -104,8 +95,6 @@ export function MemberFormDialog({
       if (member) {
         reset({
           full_name: member.full_name,
-          email: member.email,
-          password: undefined,
           role: member.role as MemberRole,
           date_of_birth: member.date_of_birth ?? "",
           is_active: member.is_active,
@@ -125,17 +114,12 @@ export function MemberFormDialog({
 
   const onSubmit = async (values: MemberFormData) => {
     clearErrors()
-    if (!isEdit && (!values.password || values.password.trim() === "")) {
-      setError("password", { message: "Password is required" })
-      return
-    }
     try {
       if (isEdit && member) {
         await updateMember.mutateAsync({
           id: member.member_id,
           data: {
             full_name: values.full_name,
-            email: values.email,
             role: values.role,
             date_of_birth: values.date_of_birth ? values.date_of_birth : null,
             is_active: values.is_active,
@@ -145,8 +129,6 @@ export function MemberFormDialog({
       } else {
         await createMember.mutateAsync({
           full_name: values.full_name,
-          email: values.email,
-          password: values.password ?? "",
           role: values.role,
           date_of_birth: values.date_of_birth ? values.date_of_birth : null,
         })
@@ -200,36 +182,6 @@ export function MemberFormDialog({
               <p className="text-xs text-destructive">{errors.full_name.message}</p>
             )}
           </div>
-
-          <div className="space-y-1.5">
-            <Label htmlFor="member-email">Email</Label>
-            <Input
-              id="member-email"
-              type="email"
-              placeholder="e.g. john@example.com"
-              aria-invalid={Boolean(errors.email)}
-              {...register("email")}
-            />
-            {errors.email && (
-              <p className="text-xs text-destructive">{errors.email.message}</p>
-            )}
-          </div>
-
-          {!isEdit && (
-            <div className="space-y-1.5">
-              <Label htmlFor="member-password">Password</Label>
-              <Input
-                id="member-password"
-                type="password"
-                placeholder="Initial account password"
-                aria-invalid={Boolean(errors.password)}
-                {...register("password")}
-              />
-              {errors.password && (
-                <p className="text-xs text-destructive">{errors.password.message}</p>
-              )}
-            </div>
-          )}
 
           <div className="space-y-1.5">
             <Label htmlFor="member-role">Role</Label>

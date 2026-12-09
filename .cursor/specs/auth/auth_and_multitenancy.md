@@ -1,5 +1,7 @@
 # Spec: Auth & Multi-Tenancy (Household Isolation)
 
+> Phases 1-3 and 5 are superseded by `03_auth_db.md`, `04a_auth_core.md`, and `04b_household_isolation.md`. Phase 4 moves to spec 05.
+
 **Goal**: Add user authentication and strict data isolation so each signup creates a new, independent household.
 **Rule**: Never break existing passing tests. Update schemas and queries incrementally.
 

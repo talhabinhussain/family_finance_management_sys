@@ -22,6 +22,7 @@ from src.models.tables import Account, Bill, Category, Expense
 from src.services import setup, transactions
 from src.services.errors import ConflictError
 from src.services.unit_of_work import execute
+from tests.auth_helpers import admin_ctx
 
 
 def create_member(session):
@@ -29,6 +30,7 @@ def create_member(session):
         session,
         lambda: setup.create_member(
             session,
+            admin_ctx(),
             MemberCreate(
                 full_name="Service Member",
                 role="Admin",
@@ -42,6 +44,7 @@ def create_account(session, member_id: int, opening_balance: Decimal = Decimal("
         session,
         lambda: setup.create_account(
             session,
+            admin_ctx(),
             AccountCreate(
                 account_name="Service Account",
                 account_type="Bank",
@@ -56,29 +59,31 @@ def create_expense_category(session, name: str = "Food"):
     return execute(
         session,
         lambda: setup.create_category(
-            session, CategoryCreate(category_name=name, category_type="Expense")
+            session, admin_ctx(), CategoryCreate(category_name=name, category_type="Expense")
         ),
     )
 
 
 def test_t18_service_transactions_reconcile_account(session):
+    ctx = admin_ctx()
     member = create_member(session)
     account = create_account(session, member.member_id)
     expense_category = create_expense_category(session)
     income_category = execute(
         session,
         lambda: setup.create_category(
-            session, CategoryCreate(category_name="Salary", category_type="Income")
+            session, ctx, CategoryCreate(category_name="Salary", category_type="Income")
         ),
     )
     source = execute(
         session,
-        lambda: setup.create_income_source(session, IncomeSourceCreate(source_name="Employer")),
+        lambda: setup.create_income_source(session, ctx, IncomeSourceCreate(source_name="Employer")),
     )
     bill = execute(
         session,
         lambda: setup.create_bill(
             session,
+            ctx,
             BillCreate(
                 bill_name="Electricity",
                 amount_due=Decimal("100.00"),
@@ -92,6 +97,7 @@ def test_t18_service_transactions_reconcile_account(session):
         session,
         lambda: setup.create_savings_goal(
             session,
+            ctx,
             SavingsGoalCreate(
                 goal_name="Emergency Fund",
                 target_amount=Decimal("1000.00"),
@@ -104,6 +110,7 @@ def test_t18_service_transactions_reconcile_account(session):
         session,
         lambda: transactions.create_income(
             session,
+            ctx,
             IncomeCreate(
                 member_id=member.member_id,
                 account_id=account.account_id,
@@ -118,6 +125,7 @@ def test_t18_service_transactions_reconcile_account(session):
         session,
         lambda: transactions.create_expense(
             session,
+            ctx,
             ExpenseCreate(
                 member_id=member.member_id,
                 account_id=account.account_id,
@@ -131,6 +139,7 @@ def test_t18_service_transactions_reconcile_account(session):
         session,
         lambda: transactions.create_bill_payment(
             session,
+            ctx,
             BillPaymentCreate(
                 member_id=member.member_id,
                 account_id=account.account_id,
@@ -146,6 +155,7 @@ def test_t18_service_transactions_reconcile_account(session):
         session,
         lambda: transactions.create_savings_contribution(
             session,
+            ctx,
             SavingsContributionCreate(
                 goal_id=goal.goal_id,
                 member_id=member.member_id,
@@ -164,6 +174,7 @@ def test_t18_service_transactions_reconcile_account(session):
 
 
 def test_t19_expense_budget_warning_at_eighty_and_over_budget(session):
+    ctx = admin_ctx()
     member = create_member(session)
     account = create_account(session, member.member_id)
     category = create_expense_category(session)
@@ -171,7 +182,8 @@ def test_t19_expense_budget_warning_at_eighty_and_over_budget(session):
         session,
         lambda: setup.create_budget(
             session,
-                BudgetCreate(
+            ctx,
+            BudgetCreate(
                 category_id=category.category_id,
                 budget_month=date(2026, 9, 1),
                 limit_amount=Decimal("100.00"),
@@ -183,6 +195,7 @@ def test_t19_expense_budget_warning_at_eighty_and_over_budget(session):
         session,
         lambda: transactions.create_expense(
             session,
+            ctx,
             ExpenseCreate(
                 member_id=member.member_id,
                 account_id=account.account_id,
@@ -198,6 +211,7 @@ def test_t19_expense_budget_warning_at_eighty_and_over_budget(session):
         session,
         lambda: transactions.create_expense(
             session,
+            ctx,
             ExpenseCreate(
                 member_id=member.member_id,
                 account_id=account.account_id,
@@ -211,6 +225,7 @@ def test_t19_expense_budget_warning_at_eighty_and_over_budget(session):
 
 
 def test_t20_duplicate_bill_payment_rolls_back_expense_and_balance(session):
+    ctx = admin_ctx()
     member = create_member(session)
     account = create_account(session, member.member_id)
     category = create_expense_category(session)
@@ -218,6 +233,7 @@ def test_t20_duplicate_bill_payment_rolls_back_expense_and_balance(session):
         session,
         lambda: setup.create_bill(
             session,
+            ctx,
             BillCreate(
                 bill_name="Rent",
                 amount_due=Decimal("100.00"),
@@ -236,10 +252,10 @@ def test_t20_duplicate_bill_payment_rolls_back_expense_and_balance(session):
         transaction_date=date(2026, 9, 1),
         period_month=date(2026, 9, 1),
     )
-    execute(session, lambda: transactions.create_bill_payment(session, payment))
+    execute(session, lambda: transactions.create_bill_payment(session, ctx, payment))
 
     with pytest.raises(ConflictError):
-        execute(session, lambda: transactions.create_bill_payment(session, payment))
+        execute(session, lambda: transactions.create_bill_payment(session, ctx, payment))
 
     balance = session.exec(
         select(Account.balance).where(Account.account_id == account.account_id)

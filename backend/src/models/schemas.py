@@ -3,8 +3,12 @@ from decimal import Decimal
 from typing import Annotated, Literal
 
 from pydantic import (
+    AfterValidator,
+    BeforeValidator,
     ConfigDict,
+    EmailStr,
     Field as PydanticField,
+    SecretStr,
     StringConstraints,
     field_validator,
     model_validator,
@@ -17,6 +21,47 @@ from src.models.tables import AccountType, CategoryType, MemberRole, Recurrence
 Name100 = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
 Name50 = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=50)]
 Description = Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)]
+NormalizedEmail = Annotated[
+    EmailStr,
+    BeforeValidator(lambda value: value.strip() if isinstance(value, str) else value),
+    AfterValidator(lambda value: value.lower()),
+]
+
+
+class SignupRequest(SQLModel):
+    model_config = ConfigDict(extra="forbid")
+
+    full_name: Name100
+    email: NormalizedEmail
+    password: SecretStr = PydanticField(min_length=8, max_length=128)
+    household_name: Name100 | None = None
+
+
+class LoginRequest(SQLModel):
+    model_config = ConfigDict(extra="forbid")
+
+    email: Annotated[
+        str,
+        StringConstraints(strip_whitespace=True, to_lower=True, min_length=3, max_length=254),
+    ]
+    password: SecretStr = PydanticField(min_length=1, max_length=128)
+
+
+class AuthUser(SQLModel):
+    user_id: int
+    member_id: int
+    household_id: int
+    household_name: str
+    full_name: str
+    email: str
+    role: str
+
+
+class TokenResponse(SQLModel):
+    access_token: str
+    token_type: Literal["bearer"] = "bearer"
+    expires_in: int
+    user: AuthUser
 
 
 class PatchBase(SQLModel):
@@ -49,6 +94,19 @@ class MemberRead(SQLModel):
     role: str
     date_of_birth: date | None
     is_active: bool
+
+
+class MemberLoginCreate(SQLModel):
+    model_config = ConfigDict(extra="forbid")
+    email: NormalizedEmail
+    password: SecretStr = PydanticField(min_length=8, max_length=128)
+
+
+class MemberLoginRead(SQLModel):
+    model_config = ConfigDict(from_attributes=True)
+    user_id: int
+    member_id: int
+    email: str
 
 
 class MemberUpdate(PatchBase):
@@ -171,7 +229,7 @@ class SavingsGoalCreate(SQLModel):
     goal_name: Name100
     target_amount: Decimal = PydanticField(gt=0, max_digits=12, decimal_places=2)
     target_date: date | None = None
-    created_by_member_id: int
+    created_by_member_id: int | None = PydanticField(default=None, gt=0)
 
 
 class SavingsGoalRead(SQLModel):
@@ -192,7 +250,7 @@ class SavingsGoalUpdate(PatchBase):
 
 
 class IncomeCreate(SQLModel):
-    member_id: int
+    member_id: int | None = PydanticField(default=None, gt=0)
     account_id: int
     category_id: int
     income_source_id: int
@@ -202,7 +260,7 @@ class IncomeCreate(SQLModel):
 
 
 class ExpenseCreate(SQLModel):
-    member_id: int
+    member_id: int | None = PydanticField(default=None, gt=0)
     account_id: int
     category_id: int
     amount: Decimal = PydanticField(gt=0, max_digits=12, decimal_places=2)
@@ -211,7 +269,7 @@ class ExpenseCreate(SQLModel):
 
 
 class BillPaymentCreate(SQLModel):
-    member_id: int
+    member_id: int | None = PydanticField(default=None, gt=0)
     account_id: int
     bill_id: int
     category_id: int
@@ -223,7 +281,7 @@ class BillPaymentCreate(SQLModel):
 
 class SavingsContributionCreate(SQLModel):
     goal_id: int
-    member_id: int
+    member_id: int | None = PydanticField(default=None, gt=0)
     account_id: int
     amount: Decimal = PydanticField(gt=0, max_digits=12, decimal_places=2)
     contribution_date: date

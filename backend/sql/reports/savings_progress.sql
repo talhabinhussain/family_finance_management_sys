@@ -12,6 +12,7 @@ SELECT g.goal_id,
      END AS completion_percent
 FROM savings_goal g
      LEFT JOIN savings_contribution c ON c.goal_id = g.goal_id
+WHERE g.household_id = :household_id
 GROUP BY g.goal_id,
      g.goal_name,
      g.target_amount

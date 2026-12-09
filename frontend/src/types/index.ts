@@ -38,6 +38,11 @@ export type MemberSpendingRow = S["MemberSpendingRow"]
 export type MonthlyIncomeExpenseRow = S["MonthlyIncomeExpenseRow"]
 export type SavingsProgressRow = S["SavingsProgressRow"]
 
+export type AuthUser = S["AuthUser"]
+export type TokenResponse = S["TokenResponse"]
+export type SignupRequest = S["SignupRequest"]
+export type LoginRequest = S["LoginRequest"]
+
 export type AccountType = S["AccountType"]
 export type CategoryType = S["CategoryType"]
 export type MemberRole = S["MemberRole"]

@@ -47,7 +47,6 @@ export function MemberTable({ query, onAddMember, onEditMember }: MemberTablePro
             <TableHeader>
               <TableRow>
                 <TableHead className="w-[200px]">Full Name</TableHead>
-                <TableHead className="w-[220px]">Email</TableHead>
                 <TableHead className="w-[160px]">Role</TableHead>
                 <TableHead className="w-[160px]">Date of Birth</TableHead>
                 <TableHead className="w-[120px]">Status</TableHead>
@@ -60,7 +59,6 @@ export function MemberTable({ query, onAddMember, onEditMember }: MemberTablePro
                   <TableCell className="font-medium text-foreground">
                     {member.full_name}
                   </TableCell>
-                  <TableCell className="text-muted-foreground">{member.email}</TableCell>
                   <TableCell>{member.role}</TableCell>
                   <TableCell className="tabular-nums">
                     {member.date_of_birth ? formatDate(member.date_of_birth) : "—"}

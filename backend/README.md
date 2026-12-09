@@ -10,6 +10,9 @@ Create `backend/.env` with the Neon connection string:
 DATABASE_URL=postgresql+psycopg://USER:PASSWORD@HOST/DB?sslmode=require
 TEST_DATABASE_URL=postgresql+psycopg://USER:PASSWORD@HOST/test_db?sslmode=require
 ALLOW_DB_RESET=false
+JWT_SECRET=change-me-to-a-random-secret-at-least-32-characters
+ACCESS_TOKEN_EXPIRE_MINUTES=60
+FRONTEND_ORIGIN=http://localhost:3000
 ```
 
 ```bash
@@ -47,7 +50,7 @@ This is a multi-household-ready design with 13 tables: `household`, `member`, `u
 - `user_account` stores optional login credentials (`member_id`, globally unique lowercase `email`, `password_hash`) with a zero-or-one relationship to `member`.
 - Migration `008_households.sql` introduces `household` and `user_account`, scopes the seven parent tables (`member`, `account`, `category`, `income_source`, `bill`, `savings_goal`, `budget`) to `household_id`, migrates legacy `member` credentials into `user_account` with validation, adds composite ownership foreign keys, and exposes `household_id` on the three reporting views.
 
-All money is `NUMERIC(12,2)`/`Decimal`. Accounts have an `opening_balance`; financial writes update balances and insert related rows in one transaction. Password hashes are stored only in `user_account`, never plaintext. Authentication and tenant-isolated endpoints are deferred to the next backend authentication specification.
+All money is `NUMERIC(12,2)`/`Decimal`. Accounts have an `opening_balance`; financial writes update balances and insert related rows in one transaction. Password hashes are stored only in `user_account`, never plaintext. Authentication and tenant isolation are enforced by the backend; household and role come only from the authenticated context, cross-household records return 404, and role violations return 403.
 
 The database includes the `v_monthly_income_vs_expense`, `v_bill_schedule`, and `v_account_reconciliation` views, plus category-type and transaction-integrity triggers.
 
@@ -68,6 +71,16 @@ API documentation is available at `/docs`. Setup resources provide CRUD and part
 - `category-spending`
 - `upcoming-bills`
 - `account-balances`
+
+Authentication
+
+- `POST /auth/signup` creates a household, its Admin member, a login account, default categories and income sources, then returns a bearer access token.
+- `POST /auth/login` returns a bearer access token for an active user.
+- `GET /auth/me` returns the identity represented by the bearer token.
+
+Demo credentials (fabricated data only): `ayesha@example.com`, `bilal@example.com`, `sara@example.com`, and `hamza@example.com` all use `Demo@12345`.
+
+Known limitations: there is no rate limiting, refresh token, logout endpoint, password reset or password change flow. HTTPS is required in deployment.
 
 Database tests require `TEST_DATABASE_URL` and exit immediately if it is unset or matches `DATABASE_URL` (fail-fast safety; never falls back to `DATABASE_URL`, `TEST_DB`, or `TEST_DB_URL`).
 

@@ -1,6 +1,8 @@
 WITH monthly_spend AS (
     SELECT category_id, date_trunc('month', transaction_date)::DATE AS month, SUM(amount) AS spent
-    FROM expense
+    FROM expense e
+    JOIN account a ON a.account_id = e.account_id
+    WHERE a.household_id = :household_id
     GROUP BY category_id, date_trunc('month', transaction_date)::DATE
 )
 SELECT b.budget_id, b.category_id, c.category_name, b.budget_month, b.limit_amount,
@@ -13,6 +15,7 @@ SELECT b.budget_id, b.category_id, c.category_name, b.budget_month, b.limit_amou
 FROM budget b
 JOIN category c ON c.category_id = b.category_id
 LEFT JOIN monthly_spend s ON s.category_id = b.category_id AND s.month = b.budget_month
-WHERE (CAST(:start_month AS date) IS NULL OR b.budget_month >= date_trunc('month', CAST(:start_month AS date))::date)
+WHERE b.household_id = :household_id
+  AND (CAST(:start_month AS date) IS NULL OR b.budget_month >= date_trunc('month', CAST(:start_month AS date))::date)
   AND (CAST(:end_month AS date) IS NULL OR b.budget_month <= date_trunc('month', CAST(:end_month AS date))::date)
 ORDER BY b.budget_month, c.category_name;

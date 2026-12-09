@@ -2,10 +2,12 @@ import os
 from pathlib import Path
 
 import pytest
+from fastapi import Depends
 from dotenv import load_dotenv
 
 ROOT = Path(__file__).resolve().parents[1]
 load_dotenv(ROOT / ".env")
+os.environ.setdefault("JWT_SECRET", "test-only-secret-key-at-least-32-characters")
 
 def _norm(url: str | None) -> str:
     return (url or "").replace("postgresql+psycopg://", "postgresql://", 1)
@@ -64,6 +66,35 @@ def session(migrated_database):
 
 @pytest.fixture
 def client(session):
+    from fastapi.testclient import TestClient
+    from main import app
+    from src.database.db import get_session
+    from src.auth.context import AuthContext
+    from src.auth.dependencies import bearer_scheme, get_auth_context
+    from src.auth.security import decode_access_token
+    from src.services import auth as auth_service
+
+    app.dependency_overrides[get_session] = lambda: session
+    # Test-only fallback Admin of household 1 for unauthenticated legacy tests.
+    # Real auth, RBAC, and household isolation are verified in test_auth.py,
+    # test_rbac.py, and test_isolation.py.
+    def test_context(credentials=Depends(bearer_scheme)):
+        if credentials is not None:
+            user_id = decode_access_token(credentials.credentials)
+            context = auth_service.load_context(session, user_id) if user_id is not None else None
+            if context is not None:
+                return context
+            from fastapi import HTTPException, status
+            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Not authenticated", headers={"WWW-Authenticate": "Bearer"})
+        return AuthContext(user_id=0, member_id=0, household_id=1, household_name="Khan Household", full_name="Test Admin", email="admin@test", role="Admin")
+    app.dependency_overrides[get_auth_context] = test_context
+    with TestClient(app) as test_client:
+        yield test_client
+    app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def anon_client(session):
     from fastapi.testclient import TestClient
     from main import app
     from src.database.db import get_session

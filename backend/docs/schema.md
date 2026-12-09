@@ -66,8 +66,10 @@ Similarly:
   ownership through their parent foreign keys (`account_id`, `member_id`, `bill_id`,
   `goal_id`), preventing contradictory `household_id` values on ledger rows.
 - Cross-household transaction ownership checks and report `:household_id` query
-  filters are enforced in the backend service/repository layer in the subsequent
-  authentication specification.
+  filters are enforced in the backend service/repository layer. Transaction rows
+  reach their household through `income`/`expense -> account`,
+  `bill_payment -> bill`, and `savings_contribution -> savings_goal`; this keeps
+  the schema normalized while allowing reads and writes to be scoped safely.
 
 Derived values are intentionally not stored. Monthly totals, bill occurrences,
 savings progress, and account reconciliation are calculated by views or reports.

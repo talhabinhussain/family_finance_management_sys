@@ -1,3 +1,5 @@
+import { Suspense } from "react"
+import { AuthGuard, DashboardAuthSkeleton } from "@/components/auth/auth-guard"
 import { DashboardShell } from "@/components/layout/dashboard-shell"
 
 export default function DashboardLayout({
@@ -5,5 +7,11 @@ export default function DashboardLayout({
 }: {
   children: React.ReactNode
 }) {
-  return <DashboardShell>{children}</DashboardShell>
+  return (
+    <Suspense fallback={<DashboardAuthSkeleton />}>
+      <AuthGuard>
+        <DashboardShell>{children}</DashboardShell>
+      </AuthGuard>
+    </Suspense>
+  )
 }

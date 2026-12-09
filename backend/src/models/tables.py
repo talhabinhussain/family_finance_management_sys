@@ -42,7 +42,7 @@ class Household(SQLModel, table=True):
 class Member(SQLModel, table=True):
     __tablename__ = "member"
     member_id: int | None = Field(default=None, primary_key=True)
-    household_id: int = Field(default=1, foreign_key="household.household_id")  # TEMP: spec 04 removes default=1
+    household_id: int = Field(foreign_key="household.household_id")
     full_name: str = Field(max_length=100)
     role: str = Field(max_length=20)
     date_of_birth: date | None = None
@@ -62,7 +62,7 @@ class UserAccount(SQLModel, table=True):
 class Account(SQLModel, table=True):
     __tablename__ = "account"
     account_id: int | None = Field(default=None, primary_key=True)
-    household_id: int = Field(default=1, foreign_key="household.household_id")  # TEMP: spec 04 removes default=1
+    household_id: int = Field(foreign_key="household.household_id")
     account_name: str = Field(max_length=100)
     account_type: str = Field(max_length=20)
     owner_member_id: int | None = Field(default=None, foreign_key="member.member_id")
@@ -74,7 +74,7 @@ class Account(SQLModel, table=True):
 class Category(SQLModel, table=True):
     __tablename__ = "category"
     category_id: int | None = Field(default=None, primary_key=True)
-    household_id: int = Field(default=1, foreign_key="household.household_id")  # TEMP: spec 04 removes default=1
+    household_id: int = Field(foreign_key="household.household_id")
     category_name: str = Field(max_length=50)
     category_type: str = Field(max_length=10)
     is_active: bool = True
@@ -83,14 +83,14 @@ class Category(SQLModel, table=True):
 class IncomeSource(SQLModel, table=True):
     __tablename__ = "income_source"
     income_source_id: int | None = Field(default=None, primary_key=True)
-    household_id: int = Field(default=1, foreign_key="household.household_id")  # TEMP: spec 04 removes default=1
+    household_id: int = Field(foreign_key="household.household_id")
     source_name: str = Field(max_length=50)
 
 
 class Bill(SQLModel, table=True):
     __tablename__ = "bill"
     bill_id: int | None = Field(default=None, primary_key=True)
-    household_id: int = Field(default=1, foreign_key="household.household_id")  # TEMP: spec 04 removes default=1
+    household_id: int = Field(foreign_key="household.household_id")
     bill_name: str = Field(max_length=100)
     amount_due: Decimal = Field(max_digits=12, decimal_places=2)
     due_date: date
@@ -102,7 +102,7 @@ class Bill(SQLModel, table=True):
 class SavingsGoal(SQLModel, table=True):
     __tablename__ = "savings_goal"
     goal_id: int | None = Field(default=None, primary_key=True)
-    household_id: int = Field(default=1, foreign_key="household.household_id")  # TEMP: spec 04 removes default=1
+    household_id: int = Field(foreign_key="household.household_id")
     goal_name: str = Field(max_length=100)
     target_amount: Decimal = Field(max_digits=12, decimal_places=2)
     target_date: date | None = None
@@ -113,7 +113,7 @@ class SavingsGoal(SQLModel, table=True):
 class Budget(SQLModel, table=True):
     __tablename__ = "budget"
     budget_id: int | None = Field(default=None, primary_key=True)
-    household_id: int = Field(default=1, foreign_key="household.household_id")  # TEMP: spec 04 removes default=1
+    household_id: int = Field(foreign_key="household.household_id")
     category_id: int = Field(foreign_key="category.category_id")
     budget_month: date
     limit_amount: Decimal = Field(max_digits=12, decimal_places=2)

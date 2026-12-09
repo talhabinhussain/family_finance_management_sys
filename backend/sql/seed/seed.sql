@@ -18,10 +18,10 @@ INSERT INTO user_account (member_id, email, password_hash)
 SELECT m.member_id, seed.email, seed.password_hash
 FROM (
     VALUES
-        ('Ayesha Khan', 'ayesha@example.com', '$argon2id$v=19$m=65536,t=3,p=4$seed$seed'),
-        ('Bilal Khan', 'bilal@example.com', '$argon2id$v=19$m=65536,t=3,p=4$seed$seed'),
-        ('Sara Khan', 'sara@example.com', '$argon2id$v=19$m=65536,t=3,p=4$seed$seed'),
-        ('Hamza Khan', 'hamza@example.com', '$argon2id$v=19$m=65536,t=3,p=4$seed$seed')
+        ('Ayesha Khan', 'ayesha@example.com', '$argon2id$v=19$m=65536,t=3,p=4$U8WXXv/3ctqPSi1PCx54FQ$ctpffjx70U9aZH8VxZmkibkNIU/wKurCUX0AVJCOsqo'),
+        ('Bilal Khan', 'bilal@example.com', '$argon2id$v=19$m=65536,t=3,p=4$U8WXXv/3ctqPSi1PCx54FQ$ctpffjx70U9aZH8VxZmkibkNIU/wKurCUX0AVJCOsqo'),
+        ('Sara Khan', 'sara@example.com', '$argon2id$v=19$m=65536,t=3,p=4$U8WXXv/3ctqPSi1PCx54FQ$ctpffjx70U9aZH8VxZmkibkNIU/wKurCUX0AVJCOsqo'),
+        ('Hamza Khan', 'hamza@example.com', '$argon2id$v=19$m=65536,t=3,p=4$U8WXXv/3ctqPSi1PCx54FQ$ctpffjx70U9aZH8VxZmkibkNIU/wKurCUX0AVJCOsqo')
 ) AS seed(full_name, email, password_hash)
 JOIN member AS m ON m.household_id = 1 AND m.full_name = seed.full_name;
 

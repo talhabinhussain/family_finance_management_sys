@@ -10,5 +10,13 @@ class ConflictError(ServiceError):
     status_code = 409
 
 
+class UnauthorizedError(ServiceError):
+    status_code = 401
+
+
+class ForbiddenError(ServiceError):
+    status_code = 403
+
+
 class ValidationError(ServiceError):
     status_code = 422

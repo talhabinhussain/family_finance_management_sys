@@ -12,12 +12,14 @@ def create(session: Session, item: ModelT) -> ModelT:
     return item
 
 
-def list_all(session: Session, model: type[ModelT]) -> list[ModelT]:
-    return list(session.exec(select(model)).all())
+def list_owned(session: Session, model: type[ModelT], household_id: int) -> list[ModelT]:
+    return list(session.exec(select(model).where(model.household_id == household_id)).all())
 
 
-def get_by_id(session: Session, model: type[ModelT], item_id: int) -> ModelT | None:
-    return session.get(model, item_id)
+def get_owned(session: Session, model: type[ModelT], pk_name: str, item_id: int, household_id: int) -> ModelT | None:
+    return session.exec(
+        select(model).where(getattr(model, pk_name) == item_id, model.household_id == household_id)
+    ).first()
 
 
 def update(session: Session, item: ModelT, values: dict) -> ModelT:

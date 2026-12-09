@@ -13,6 +13,7 @@ from src.models.schemas import (
 from src.services import transactions
 from src.services.errors import ConflictError, ServiceError
 from src.services.unit_of_work import execute
+from tests.auth_helpers import admin_ctx
 from tests.db_helpers import (
     make_account,
     make_bill,
@@ -46,7 +47,7 @@ def test_unscheduled_bill_period_does_not_write_or_change_balance(session):
         execute(
             session,
             lambda: transactions.create_bill_payment(
-                session, _bill_payment(member_id, account_id, bill_id, category_id, date(2020, 1, 1))
+                session, admin_ctx(), _bill_payment(member_id, account_id, bill_id, category_id, date(2020, 1, 1))
             ),
         )
 
@@ -63,9 +64,9 @@ def test_scheduled_bill_period_succeeds_and_duplicate_is_conflict(session):
     session.commit()
     payment = _bill_payment(member_id, account_id, bill_id, category_id, period)
 
-    execute(session, lambda: transactions.create_bill_payment(session, payment))
+    execute(session, lambda: transactions.create_bill_payment(session, admin_ctx(), payment))
     with pytest.raises(ConflictError, match="This bill has already been paid for that month"):
-        execute(session, lambda: transactions.create_bill_payment(session, payment))
+        execute(session, lambda: transactions.create_bill_payment(session, admin_ctx(), payment))
 
     assert session.execute(text("SELECT balance FROM account WHERE account_id = :id"), {"id": account_id}).scalar_one() == Decimal("900.00")
     assert session.execute(text("SELECT COUNT(*) FROM bill_payment WHERE bill_id = :id"), {"id": bill_id}).scalar_one() == 1
@@ -83,7 +84,7 @@ def test_inactive_bill_payment_is_rejected(session):
 
     with pytest.raises(ServiceError, match="Bill is not active"):
         execute(session, lambda: transactions.create_bill_payment(
-            session, _bill_payment(member_id, account_id, bill_id, category_id, period)
+            session, admin_ctx(), _bill_payment(member_id, account_id, bill_id, category_id, period)
         ))
 
 
@@ -99,19 +100,20 @@ def test_inactive_member_is_rejected_for_all_transaction_types(session):
     session.execute(text("UPDATE member SET is_active = false WHERE member_id = :id"), {"id": member_id})
     session.commit()
 
+    ctx = admin_ctx()
     operations = [
-        lambda: transactions.create_income(session, IncomeCreate(
+        lambda: transactions.create_income(session, ctx, IncomeCreate(
             member_id=member_id, account_id=account_id, category_id=income_category_id,
             income_source_id=source_id, amount=Decimal("100.00"), transaction_date=period,
         )),
-        lambda: transactions.create_expense(session, ExpenseCreate(
+        lambda: transactions.create_expense(session, ctx, ExpenseCreate(
             member_id=member_id, account_id=account_id, category_id=expense_category_id,
             amount=Decimal("100.00"), transaction_date=period,
         )),
         lambda: transactions.create_bill_payment(
-            session, _bill_payment(member_id, account_id, bill_id, expense_category_id, period)
+            session, ctx, _bill_payment(member_id, account_id, bill_id, expense_category_id, period)
         ),
-        lambda: transactions.create_savings_contribution(session, SavingsContributionCreate(
+        lambda: transactions.create_savings_contribution(session, ctx, SavingsContributionCreate(
             goal_id=goal_id, member_id=member_id, account_id=account_id,
             amount=Decimal("100.00"), contribution_date=period,
         )),
@@ -142,7 +144,7 @@ def test_inactive_savings_goal_is_rejected_without_changing_balance(session):
     session.commit()
 
     with pytest.raises(ServiceError, match="Savings goal is not active"):
-        execute(session, lambda: transactions.create_savings_contribution(session, SavingsContributionCreate(
+        execute(session, lambda: transactions.create_savings_contribution(session, admin_ctx(), SavingsContributionCreate(
             goal_id=goal_id, member_id=member_id, account_id=account_id,
             amount=Decimal("100.00"), contribution_date=date.today(),
         )))

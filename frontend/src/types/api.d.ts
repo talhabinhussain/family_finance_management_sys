@@ -40,6 +40,23 @@ export interface paths {
         patch: operations["update_member_members__member_id__patch"];
         trace?: never;
     };
+    "/members/{member_id}/account": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Member Account */
+        post: operations["create_member_account_members__member_id__account_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/accounts": {
         parameters: {
             query?: never;
@@ -568,6 +585,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/signup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Signup */
+        post: operations["signup_auth_signup_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Login */
+        post: operations["login_auth_login_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Me */
+        get: operations["me_auth_me_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -651,6 +719,23 @@ export interface components {
             /** Owner Member Id */
             owner_member_id?: number | null;
         };
+        /** AuthUser */
+        AuthUser: {
+            /** User Id */
+            user_id: number;
+            /** Member Id */
+            member_id: number;
+            /** Household Id */
+            household_id: number;
+            /** Household Name */
+            household_name: string;
+            /** Full Name */
+            full_name: string;
+            /** Email */
+            email: string;
+            /** Role */
+            role: string;
+        };
         /** BillCreate */
         BillCreate: {
             /** Bill Name */
@@ -696,7 +781,7 @@ export interface components {
         /** BillPaymentCreate */
         BillPaymentCreate: {
             /** Member Id */
-            member_id: number;
+            member_id?: number | null;
             /** Account Id */
             account_id: number;
             /** Bill Id */
@@ -870,7 +955,7 @@ export interface components {
         /** ExpenseCreate */
         ExpenseCreate: {
             /** Member Id */
-            member_id: number;
+            member_id?: number | null;
             /** Account Id */
             account_id: number;
             /** Category Id */
@@ -927,7 +1012,7 @@ export interface components {
         /** IncomeCreate */
         IncomeCreate: {
             /** Member Id */
-            member_id: number;
+            member_id?: number | null;
             /** Account Id */
             account_id: number;
             /** Category Id */
@@ -988,10 +1073,8 @@ export interface components {
             /** Source Name */
             source_name?: string | null;
         };
-        /** MemberCreate */
-        MemberCreate: {
-            /** Full Name */
-            full_name: string;
+        /** LoginRequest */
+        LoginRequest: {
             /** Email */
             email: string;
             /**
@@ -999,9 +1082,36 @@ export interface components {
              * Format: password
              */
             password: string;
+        };
+        /** MemberCreate */
+        MemberCreate: {
+            /** Full Name */
+            full_name: string;
             role: components["schemas"]["MemberRole"];
             /** Date Of Birth */
             date_of_birth?: string | null;
+        };
+        /** MemberLoginCreate */
+        MemberLoginCreate: {
+            /**
+             * Email
+             * Format: email
+             */
+            email: string;
+            /**
+             * Password
+             * Format: password
+             */
+            password: string;
+        };
+        /** MemberLoginRead */
+        MemberLoginRead: {
+            /** User Id */
+            user_id: number;
+            /** Member Id */
+            member_id: number;
+            /** Email */
+            email: string;
         };
         /** MemberRead */
         MemberRead: {
@@ -1009,8 +1119,6 @@ export interface components {
             member_id: number;
             /** Full Name */
             full_name: string;
-            /** Email */
-            email: string;
             /** Role */
             role: string;
             /** Date Of Birth */
@@ -1038,8 +1146,6 @@ export interface components {
         MemberUpdate: {
             /** Full Name */
             full_name?: string | null;
-            /** Email */
-            email?: string | null;
             role?: components["schemas"]["MemberRole"] | null;
             /** Date Of Birth */
             date_of_birth?: string | null;
@@ -1072,7 +1178,7 @@ export interface components {
             /** Goal Id */
             goal_id: number;
             /** Member Id */
-            member_id: number;
+            member_id?: number | null;
             /** Account Id */
             account_id: number;
             /** Amount */
@@ -1119,7 +1225,7 @@ export interface components {
             /** Target Date */
             target_date?: string | null;
             /** Created By Member Id */
-            created_by_member_id: number;
+            created_by_member_id?: number | null;
         };
         /** SavingsGoalRead */
         SavingsGoalRead: {
@@ -1161,6 +1267,37 @@ export interface components {
             remaining_amount: string;
             /** Completion Percent */
             completion_percent: string;
+        };
+        /** SignupRequest */
+        SignupRequest: {
+            /** Full Name */
+            full_name: string;
+            /**
+             * Email
+             * Format: email
+             */
+            email: string;
+            /**
+             * Password
+             * Format: password
+             */
+            password: string;
+            /** Household Name */
+            household_name?: string | null;
+        };
+        /** TokenResponse */
+        TokenResponse: {
+            /** Access Token */
+            access_token: string;
+            /**
+             * Token Type
+             * @default bearer
+             * @constant
+             */
+            token_type: "bearer";
+            /** Expires In */
+            expires_in: number;
+            user: components["schemas"]["AuthUser"];
         };
         /** ValidationError */
         ValidationError: {
@@ -1290,6 +1427,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MemberRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_member_account_members__member_id__account_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                member_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MemberLoginCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberLoginRead"];
                 };
             };
             /** @description Validation Error */
@@ -1470,6 +1642,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CategoryRead"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -2756,6 +2937,92 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AccountBalanceRow"][];
+                };
+            };
+        };
+    };
+    signup_auth_signup_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SignupRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TokenResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    login_auth_login_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoginRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TokenResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    me_auth_me_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthUser"];
                 };
             };
         };

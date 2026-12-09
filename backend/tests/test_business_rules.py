@@ -10,17 +10,19 @@ from src.models.tables import Account, Category, Expense, Member
 from src.services.errors import ServiceError
 from src.services.transactions import create_expense
 from src.services.unit_of_work import execute
+from tests.auth_helpers import admin_ctx
 
 
 def create_setup(session):
-    member = Member(full_name="Test Member", role="Admin")
+    member = Member(household_id=1, full_name="Test Member", role="Admin")
     account = Account(
+        household_id=1,
         account_name="Test Account",
         account_type="Cash",
         opening_balance=Decimal("100.00"),
         balance=Decimal("100.00"),
     )
-    category = Category(category_name="Food", category_type="Expense")
+    category = Category(household_id=1, category_name="Food", category_type="Expense")
     session.add_all([member, account, category])
     session.flush()
     return member, account, category
@@ -43,7 +45,7 @@ def test_insufficient_expense_rolls_back(session):
         transaction_date=date(2026, 11, 1),
     )
     with pytest.raises(ServiceError):
-        execute(session, lambda: create_expense(session, data))
+        execute(session, lambda: create_expense(session, admin_ctx(), data))
     refreshed_account = session.get(Account, account_id)
     assert refreshed_account is not None
     assert refreshed_account.balance == Decimal("100.00")
@@ -52,7 +54,7 @@ def test_insufficient_expense_rolls_back(session):
 
 def test_invalid_category_type_rejected(session):
     member, account, _ = create_setup(session)
-    income_category = Category(category_name="Salary", category_type="Income")
+    income_category = Category(household_id=1, category_name="Salary", category_type="Income")
     session.add(income_category)
     session.flush()
     data = ExpenseCreate(
@@ -63,4 +65,4 @@ def test_invalid_category_type_rejected(session):
         transaction_date=date(2026, 11, 1),
     )
     with pytest.raises(ServiceError):
-        execute(session, lambda: create_expense(session, data))
+        execute(session, lambda: create_expense(session, admin_ctx(), data))

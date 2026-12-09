@@ -1,9 +1,10 @@
 import os
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from src.routers import accounts, categories, members, reports, setup, transactions
+from src.routers import accounts, auth, categories, members, reports, setup, transactions
+from src.auth.dependencies import get_auth_context
 
 
 app = FastAPI(title="Family Finance Management System", version="1.0.0")
@@ -16,12 +17,14 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-app.include_router(members.router)
-app.include_router(accounts.router)
-app.include_router(categories.router)
-app.include_router(setup.router)
-app.include_router(transactions.router)
-app.include_router(reports.router)
+protected = [Depends(get_auth_context)]
+app.include_router(members.router, dependencies=protected)
+app.include_router(accounts.router, dependencies=protected)
+app.include_router(categories.router, dependencies=protected)
+app.include_router(setup.router, dependencies=protected)
+app.include_router(transactions.router, dependencies=protected)
+app.include_router(reports.router, dependencies=protected)
+app.include_router(auth.router)
 
 
 @app.get("/health")
