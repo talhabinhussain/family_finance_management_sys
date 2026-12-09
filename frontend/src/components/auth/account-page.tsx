@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import { ArrowLeft, ArrowRight, Eye, EyeOff, Info, LayoutDashboard, LineChart, Users } from "lucide-react"
+import { ArrowLeft, ArrowRight, Eye, EyeOff, Info } from "lucide-react"
 import { Logo } from "@/components/brand/logo"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button, buttonVariants } from "@/components/ui/button"
@@ -16,22 +16,11 @@ export function AccountPage({ mode }: { mode: "login" | "signup" }) {
 
   return (
     <main className="flex min-h-screen flex-col bg-background font-sans text-foreground md:flex-row">
-      <aside className="flex flex-col justify-between gap-10 bg-primary px-7 py-8 text-primary-foreground md:min-h-screen md:w-2/5 md:px-10 lg:px-16 lg:py-12">
-        <Link href="/" aria-label="FamLedger home" className="inline-flex w-fit items-center gap-3 text-2xl font-bold tracking-tight">
-          <Logo size="lg" tone="light" showWordmark={false} />
-          FamLedger
+      <aside className="flex flex-col gap-10 bg-primary px-7 py-8 text-primary-foreground md:min-h-screen md:w-2/5 md:px-10 lg:px-16 lg:py-12">
+        <Link href="/" aria-label="FamLedger home" className="w-fit rounded-xl bg-card px-4 py-3 text-card-foreground">
+          <Logo size="md" />
         </Link>
-        <div className="hidden max-w-md flex-col gap-6 md:flex md:py-12">
-          <span className="text-sm font-semibold uppercase tracking-widest text-primary-foreground/80">A little more clarity</span>
-          <h2 className="text-balance text-3xl font-semibold leading-tight tracking-tight lg:text-5xl">A better way to manage money, together.</h2>
-          <p className="text-base leading-relaxed text-primary-foreground/85">Bring your household finances into focus, one thoughtful step at a time.</p>
-          <div className="flex flex-col gap-4 pt-3 text-sm font-medium">
-            <span className="flex items-center gap-3"><LayoutDashboard className="size-5" aria-hidden="true" /> Your finances in one place</span>
-            <span className="flex items-center gap-3"><LineChart className="size-5" aria-hidden="true" /> A clearer view of your goals</span>
-            <span className="flex items-center gap-3"><Users className="size-5" aria-hidden="true" /> Made for your household</span>
-          </div>
-        </div>
-        <p className="hidden text-sm text-primary-foreground/75 md:block">FamLedger · Better money moments, together.</p>
+        <p className="hidden max-w-xs text-balance text-2xl font-semibold leading-snug tracking-tight md:block lg:text-3xl">A simpler way to manage money together.</p>
       </aside>
 
       <section className="flex flex-1 flex-col px-6 py-8 sm:px-10 lg:px-16">
