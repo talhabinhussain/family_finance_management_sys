@@ -52,23 +52,20 @@ export function AppSidebar() {
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader className="border-b border-sidebar-border">
-        <div className="flex items-center gap-2 px-2 py-2 group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:gap-1.5 group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:py-1">
-          <SidebarTrigger aria-label="Toggle navigation" />
+        <div className="flex items-center justify-between gap-2 px-2 py-3 group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:gap-2 group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:py-2">
           <Link
             href="/dashboard"
             onClick={() => setOpenMobile(false)}
             aria-label="FamLedger dashboard"
-            className="flex min-w-0 flex-1 flex-col gap-1 group-data-[collapsible=icon]:flex-none group-data-[collapsible=icon]:items-center"
+            className="flex min-w-0 items-center rounded-md transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sidebar-ring"
           >
             <Logo
-              size="sm"
+              size="md"
               tone="light"
               wordmarkClassName="group-data-[collapsible=icon]:hidden"
             />
-            <span className="truncate text-xs text-sidebar-foreground/70 group-data-[collapsible=icon]:hidden">
-              Household overview
-            </span>
           </Link>
+          <SidebarTrigger aria-label="Toggle navigation" className="shrink-0" />
         </div>
       </SidebarHeader>
       <SidebarContent>
