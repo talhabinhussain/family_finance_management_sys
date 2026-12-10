@@ -4,6 +4,7 @@ import Link from "next/link"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { DataCard } from "@/components/shared/data-card"
+import { CategoryIcon } from "@/components/shared/category-icon"
 import { Money } from "@/components/shared/money"
 import { useBudgetVsActual } from "@/hooks/use-budgets"
 import { formatPercent } from "@/lib/formatters"
@@ -60,8 +61,9 @@ export function BudgetAlertsCard({ month }: BudgetAlertsCardProps) {
                     className="flex flex-col gap-1.5 py-3 first:pt-0 last:pb-0"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-medium text-foreground truncate">
-                        {row.category_name}
+                      <span className="flex min-w-0 items-center gap-2 font-medium text-foreground">
+                        <CategoryIcon name={row.category_name} />
+                        <span className="truncate">{row.category_name}</span>
                       </span>
                       <Badge
                         variant={isOver ? "destructive" : "outline"}

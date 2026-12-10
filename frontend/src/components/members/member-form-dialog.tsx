@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect } from "react"
-import { useForm, Controller } from "react-hook-form"
+import { useForm, Controller, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
 import { toast } from "sonner"
@@ -24,6 +24,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { MemberAvatar } from "@/components/shared/member-avatar"
 import { ApiError, getErrorMessage } from "@/lib/api"
 import { todayISO } from "@/lib/dates"
 import { useMounted } from "@/hooks/use-mounted"
@@ -89,6 +90,8 @@ export function MemberFormDialog({
     resolver: zodResolver(memberFormSchema),
     defaultValues: DEFAULT_VALUES,
   })
+
+  const selectedRole = useWatch({ control, name: "role" })
 
   useEffect(() => {
     if (open) {
@@ -170,6 +173,13 @@ export function MemberFormDialog({
         </DialogHeader>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+          <div className="flex items-center gap-3 rounded-lg border border-border p-3">
+            <MemberAvatar role={selectedRole} />
+            <div className="flex flex-col gap-0.5">
+              <span className="text-sm font-medium">Member avatar</span>
+              <span className="text-sm text-muted-foreground">Based on the selected role</span>
+            </div>
+          </div>
           <div className="space-y-1.5">
             <Label htmlFor="member-full-name">Full Name</Label>
             <Input

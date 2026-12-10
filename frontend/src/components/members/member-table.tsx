@@ -14,6 +14,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { DataState, EmptyState, LoadingState } from "@/components/shared/data-state"
+import { MemberAvatar } from "@/components/shared/member-avatar"
 import { formatDate } from "@/lib/formatters"
 import type { Member } from "@/types"
 
@@ -57,7 +58,10 @@ export function MemberTable({ query, onAddMember, onEditMember }: MemberTablePro
               {members.map((member) => (
                 <TableRow key={member.member_id}>
                   <TableCell className="font-medium text-foreground">
-                    {member.full_name}
+                    <span className="flex items-center gap-3">
+                      <MemberAvatar role={member.role} />
+                      {member.full_name}
+                    </span>
                   </TableCell>
                   <TableCell>{member.role}</TableCell>
                   <TableCell className="tabular-nums">
