@@ -16,6 +16,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { DataState, EmptyState, LoadingState } from "@/components/shared/data-state"
+import { CategoryIcon } from "@/components/shared/category-icon"
 import { ApiError, getErrorMessage } from "@/lib/api"
 import { useUpdateCategory } from "@/hooks/use-categories"
 import type { Category } from "@/types"
@@ -90,7 +91,10 @@ export function CategoryTable({
                   return (
                     <TableRow key={category.category_id}>
                       <TableCell className="font-medium text-foreground">
-                        {category.category_name}
+                        <span className="flex items-center gap-3">
+                          <CategoryIcon name={category.category_name} />
+                          {category.category_name}
+                        </span>
                       </TableCell>
                       <TableCell>
                         <Badge

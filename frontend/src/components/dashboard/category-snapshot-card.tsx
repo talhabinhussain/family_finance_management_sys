@@ -3,6 +3,7 @@
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { DataCard } from "@/components/shared/data-card"
+import { CategoryIcon } from "@/components/shared/category-icon"
 import { CategorySpendingChart } from "@/components/reports/category-spending-chart"
 import { useCategorySpending } from "@/hooks/use-reports"
 
@@ -39,6 +40,14 @@ export function CategorySnapshotCard({ month }: CategorySnapshotCardProps) {
 
         return (
           <div className="flex flex-col justify-between gap-4">
+            <div className="flex flex-wrap gap-3" aria-label="Spending categories">
+              {topFive.map((row) => (
+                <span key={row.category_name} className="flex items-center gap-2 text-sm font-medium">
+                  <CategoryIcon name={row.category_name} />
+                  {row.category_name}
+                </span>
+              ))}
+            </div>
             <CategorySpendingChart rows={topFive} />
 
             <div className="flex justify-end border-t border-border pt-3">
