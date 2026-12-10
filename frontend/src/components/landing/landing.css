@@ -8,11 +8,13 @@
 .landing * { box-sizing: border-box; }
 .landing a { text-decoration: none; }
 .landing-container, .landing-nav { width: min(100% - 64px, 1200px); margin-inline: auto; }
-.landing-header { position: sticky; top: 0; z-index: 20; background: var(--card); border-bottom: 1px solid var(--border); }
+.landing-header { position: sticky; top: 0; z-index: 20; background: var(--sidebar); color: var(--sidebar-foreground); border-bottom: 1px solid var(--sidebar-border); }
 .landing-nav { display: flex; align-items: center; justify-content: space-between; min-height: 76px; gap: 24px; }
 .landing-nav-links, .landing-nav-actions, .footer-links { display: flex; align-items: center; gap: 34px; }
 .landing-nav-links a, .footer-links a { color: var(--muted-foreground); font-size: 14px; font-weight: 500; transition: color 0.15s ease; }
-.landing-nav-links a:hover, .footer-links a:hover { color: var(--primary); }
+.landing-nav-links a { color: var(--sidebar-foreground); }
+.landing-nav-links a:hover { color: var(--sidebar-primary); }
+.footer-links a:hover { color: var(--primary); }
 .landing-nav-actions { gap: 20px; }
 .landing-github { color: var(--muted-foreground); display: flex; transition: color 0.15s ease; }
 .landing-github:hover { color: var(--foreground); }
@@ -20,6 +22,7 @@
 .hero-copy, .preview-wrap { flex: 1; min-width: 0; }
 .hero-pill { display: inline-flex; align-items: center; gap: 9px; padding: 7px 13px; border-radius: 9999px; background: var(--accent); color: var(--primary); border: 1px solid color-mix(in srgb, var(--primary) 20%, transparent); font-size: 12px; font-weight: 600; }
 .hero-pill > span { width: 7px; height: 7px; border-radius: 50%; background: var(--primary); }
+.dark .hero-pill, .dark .family-avatar, .dark .family-panel-note { color: var(--sidebar-ring); }
 .hero-copy h1 { margin: 22px 0 20px; font-size: clamp(44px, 5vw, 64px); line-height: 1.06; letter-spacing: -0.04em; font-weight: 750; color: var(--foreground); }
 .hero-copy h1 span { color: var(--primary); }
 .hero-copy > p { max-width: 540px; color: var(--muted-foreground); font-size: 18px; line-height: 1.7; }

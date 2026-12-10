@@ -30,10 +30,10 @@ const features = [
   { icon: Users, title: "Made for the whole household", description: "Organize accounts, categories, and transactions across your family members." },
 ]
 
-function Brand() {
+function Brand({ light = false }: { light?: boolean }) {
   return (
     <Link href="/" className="inline-flex items-center" aria-label="FamLedger home">
-      <Logo size="md" />
+      <Logo size="md" tone={light ? "light" : "auto"} />
     </Link>
   )
 }
@@ -42,7 +42,7 @@ function Header() {
   return (
     <header className="landing-header">
       <div className="landing-nav">
-        <Brand />
+        <Brand light />
         <nav aria-label="Main navigation" className="landing-nav-links">
           <a href="#features">Features</a>
           <a href="#how-it-works">How it works</a>
