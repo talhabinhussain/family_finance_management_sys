@@ -45,6 +45,7 @@ class Member(SQLModel, table=True):
     household_id: int = Field(foreign_key="household.household_id")
     full_name: str = Field(max_length=100)
     role: str = Field(max_length=20)
+    avatar_key: str = Field(default="man-1", max_length=20)
     date_of_birth: date | None = None
     is_active: bool = True
     created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))

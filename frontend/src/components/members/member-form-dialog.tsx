@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect } from "react"
-import { useForm, Controller, useWatch } from "react-hook-form"
+import { useForm, Controller } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
 import { toast } from "sonner"
@@ -24,12 +24,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { MemberAvatar } from "@/components/shared/member-avatar"
+import { AvatarSelector } from "@/components/members/AvatarSelector"
 import { ApiError, getErrorMessage } from "@/lib/api"
 import { todayISO } from "@/lib/dates"
 import { useMounted } from "@/hooks/use-mounted"
 import { useCreateMember, useUpdateMember } from "@/hooks/use-members"
-import type { Member, MemberRole } from "@/types"
+import type { AvatarKey, Member, MemberRole } from "@/types"
+import { DEFAULT_AVATAR_KEY } from "@/lib/member-avatars"
 
 const ROLES: MemberRole[] = ["Admin", "Earning Member", "Dependent"]
 
@@ -50,6 +51,7 @@ const memberFormSchema = z.object({
       "Date of birth cannot be in the future"
     ),
   is_active: z.boolean(),
+  avatar_key: z.enum(["boy-1", "boy-2", "man-1", "man-2", "old-man-1", "old-man-2", "girl-1", "girl-2", "woman-1", "woman-2", "old-woman-1", "old-woman-2"]),
 })
 
 type MemberFormData = z.infer<typeof memberFormSchema>
@@ -59,6 +61,7 @@ const DEFAULT_VALUES: MemberFormData = {
   role: "Dependent",
   date_of_birth: "",
   is_active: true,
+  avatar_key: DEFAULT_AVATAR_KEY,
 }
 
 interface MemberFormDialogProps {
@@ -91,8 +94,6 @@ export function MemberFormDialog({
     defaultValues: DEFAULT_VALUES,
   })
 
-  const selectedRole = useWatch({ control, name: "role" })
-
   useEffect(() => {
     if (open) {
       if (member) {
@@ -101,6 +102,7 @@ export function MemberFormDialog({
           role: member.role as MemberRole,
           date_of_birth: member.date_of_birth ?? "",
           is_active: member.is_active,
+          avatar_key: member.avatar_key,
         })
       } else {
         reset(DEFAULT_VALUES)
@@ -126,6 +128,7 @@ export function MemberFormDialog({
             role: values.role,
             date_of_birth: values.date_of_birth ? values.date_of_birth : null,
             is_active: values.is_active,
+            avatar_key: values.avatar_key,
           },
         })
         toast.success("Member updated.")
@@ -134,6 +137,7 @@ export function MemberFormDialog({
           full_name: values.full_name,
           role: values.role,
           date_of_birth: values.date_of_birth ? values.date_of_birth : null,
+          avatar_key: values.avatar_key,
         })
         toast.success("Member created.")
       }
@@ -173,12 +177,13 @@ export function MemberFormDialog({
         </DialogHeader>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-          <div className="flex items-center gap-3 rounded-lg border border-border p-3">
-            <MemberAvatar role={selectedRole} />
-            <div className="flex flex-col gap-0.5">
-              <span className="text-sm font-medium">Member avatar</span>
-              <span className="text-sm text-muted-foreground">Based on the selected role</span>
+          <div className="space-y-2 rounded-lg border border-border p-3">
+            <div>
+              <Label>Member avatar</Label>
+              <p className="text-sm text-muted-foreground">Choose an avatar for this member.</p>
             </div>
+            <Controller name="avatar_key" control={control} render={({ field }) => <AvatarSelector value={field.value as AvatarKey} onChange={field.onChange} disabled={isPending} />} />
+            {errors.avatar_key && <p className="text-xs text-destructive">{errors.avatar_key.message}</p>}
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="member-full-name">Full Name</Label>

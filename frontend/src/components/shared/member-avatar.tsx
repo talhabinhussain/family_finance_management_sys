@@ -1,11 +1,10 @@
-import { Baby, UserRound } from "lucide-react"
+import Image from "next/image"
+import { avatarPath } from "@/lib/member-avatars"
 
-export function MemberAvatar({ role }: { role: string }) {
-  const Icon = role === "Dependent" ? Baby : UserRound
-
+export function MemberAvatar({ avatarKey, name = "Member avatar", size = "sm" }: { avatarKey?: string | null; name?: string; size?: "sm" | "md" }) {
   return (
-    <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary" aria-hidden="true">
-      <Icon className="size-4" />
+    <span className={`inline-flex shrink-0 overflow-hidden rounded-full bg-primary/10 ${size === "md" ? "size-14" : "size-9"}`}>
+      <Image src={avatarPath(avatarKey)} alt={name} width={size === "md" ? 56 : 36} height={size === "md" ? 56 : 36} className="size-full object-cover" />
     </span>
   )
 }

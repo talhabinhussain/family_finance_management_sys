@@ -39,7 +39,7 @@ def _delete(session, item):
     try: delete(session, item)
     except IntegrityError as exc: session.rollback(); raise ConflictError("Cannot delete record because dependent records exist") from exc
 
-def create_member(session: Session, ctx: AuthContext, data: MemberCreate): return _create(session, Member(household_id=ctx.household_id, full_name=data.full_name, role=data.role.value, date_of_birth=data.date_of_birth))
+def create_member(session: Session, ctx: AuthContext, data: MemberCreate): return _create(session, Member(household_id=ctx.household_id, full_name=data.full_name, role=data.role.value, date_of_birth=data.date_of_birth, avatar_key=data.avatar_key))
 def get_member(session: Session, ctx: AuthContext, member_id: int):
     item = repo_get_member(session, ctx.household_id, member_id)
     if not item: raise NotFoundError("Member not found")

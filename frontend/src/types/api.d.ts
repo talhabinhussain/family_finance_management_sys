@@ -1088,6 +1088,8 @@ export interface components {
             /** Full Name */
             full_name: string;
             role: components["schemas"]["MemberRole"];
+            /** Avatar Key */
+            avatar_key?: components["schemas"]["AvatarKey"];
             /** Date Of Birth */
             date_of_birth?: string | null;
         };
@@ -1121,6 +1123,8 @@ export interface components {
             full_name: string;
             /** Role */
             role: string;
+            /** Avatar Key */
+            avatar_key: components["schemas"]["AvatarKey"];
             /** Date Of Birth */
             date_of_birth: string | null;
             /** Is Active */
@@ -1131,6 +1135,8 @@ export interface components {
          * @enum {string}
          */
         MemberRole: "Admin" | "Earning Member" | "Dependent";
+        /** AvatarKey */
+        AvatarKey: "boy-1" | "boy-2" | "man-1" | "man-2" | "old-man-1" | "old-man-2" | "girl-1" | "girl-2" | "woman-1" | "woman-2" | "old-woman-1" | "old-woman-2";
         /** MemberSpendingRow */
         MemberSpendingRow: {
             /** Member Id */
@@ -1147,6 +1153,8 @@ export interface components {
             /** Full Name */
             full_name?: string | null;
             role?: components["schemas"]["MemberRole"] | null;
+            /** Avatar Key */
+            avatar_key?: components["schemas"]["AvatarKey"] | null;
             /** Date Of Birth */
             date_of_birth?: string | null;
             /** Is Active */

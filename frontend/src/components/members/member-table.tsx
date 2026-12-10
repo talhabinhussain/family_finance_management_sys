@@ -59,7 +59,7 @@ export function MemberTable({ query, onAddMember, onEditMember }: MemberTablePro
                 <TableRow key={member.member_id}>
                   <TableCell className="font-medium text-foreground">
                     <span className="flex items-center gap-3">
-                      <MemberAvatar role={member.role} />
+                      <MemberAvatar avatarKey={member.avatar_key} name={`${member.full_name} avatar`} />
                       {member.full_name}
                     </span>
                   </TableCell>

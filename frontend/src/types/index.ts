@@ -46,4 +46,5 @@ export type LoginRequest = S["LoginRequest"]
 export type AccountType = S["AccountType"]
 export type CategoryType = S["CategoryType"]
 export type MemberRole = S["MemberRole"]
+export type AvatarKey = S["AvatarKey"]
 export type Recurrence = "One-time" | "Monthly" | "Quarterly" | "Yearly"

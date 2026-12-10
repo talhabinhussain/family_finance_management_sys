@@ -14,6 +14,8 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { useMemberSpending, type MonthRange } from "@/hooks/use-reports"
+import { useMembers } from "@/hooks/use-members"
+import { MemberAvatar } from "@/components/shared/member-avatar"
 
 const DECIMAL_REGEX = /^\d{1,10}(\.\d{1,2})?$/
 
@@ -24,6 +26,7 @@ export function MemberSpendingSection({ range }: { range: MonthRange }) {
   const effectiveMinTotal = isValidInput && minTotalInput ? minTotalInput : undefined
 
   const query = useMemberSpending(range, effectiveMinTotal)
+  const members = useMembers()
 
   const filterAction = (
     <div className="flex flex-col items-end gap-1">
@@ -69,7 +72,7 @@ export function MemberSpendingSection({ range }: { range: MonthRange }) {
             <TableBody>
               {rows.map((row) => (
                 <TableRow key={row.member_id}>
-                  <TableCell className="font-medium">{row.full_name}</TableCell>
+                  <TableCell className="font-medium"><span className="flex items-center gap-2"><MemberAvatar avatarKey={members.byId.get(row.member_id)?.avatar_key} name={`${row.full_name} avatar`} />{row.full_name}</span></TableCell>
                   <TableCell className="text-right tabular-nums">{row.expense_count}</TableCell>
                   <TableCell className="text-right font-medium">
                     <Money value={row.total_spending} />

@@ -21,6 +21,17 @@ from tests.db_helpers import (
 )
 
 
+def test_member_avatar_key_constraint_and_default(session):
+    member_id = make_member(session)
+    session.commit()
+    assert session.execute(text("SELECT avatar_key FROM member WHERE member_id = :id"), {"id": member_id}).scalar_one() == "man-1"
+
+    with pytest.raises(IntegrityError):
+        session.execute(text("UPDATE member SET avatar_key = 'invalid-avatar' WHERE member_id = :id"), {"id": member_id})
+        session.commit()
+    session.rollback()
+
+
 def test_t1_amount_must_be_positive(session):
     member_id = make_member(session)
     account_id = make_account(session, owner_member_id=member_id)

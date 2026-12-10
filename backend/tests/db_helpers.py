@@ -30,12 +30,13 @@ def make_member(
     date_of_birth: date | None = None,
     household_id: int = 1,
     is_active: bool = True,
+    avatar_key: str = "man-1",
 ) -> int:
     return session.execute(
         text(
             """
-            INSERT INTO member (household_id, full_name, role, date_of_birth, is_active)
-            VALUES (:household_id, :full_name, :role, :date_of_birth, :is_active)
+            INSERT INTO member (household_id, full_name, role, date_of_birth, is_active, avatar_key)
+            VALUES (:household_id, :full_name, :role, :date_of_birth, :is_active, :avatar_key)
             RETURNING member_id
             """
         ),
@@ -45,6 +46,7 @@ def make_member(
             "role": role,
             "date_of_birth": date_of_birth,
             "is_active": is_active,
+            "avatar_key": avatar_key,
         },
     ).scalar_one()
 

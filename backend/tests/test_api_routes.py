@@ -43,6 +43,7 @@ def test_member_crud_and_patch(client):
     assert "password_hash" not in member
     assert "password" not in member
     assert member["is_active"] is True
+    assert member["avatar_key"] == "man-1"
 
     # Get by ID
     res = client.get(f"/members/{member_id}")
@@ -58,6 +59,9 @@ def test_member_crud_and_patch(client):
     res = client.get("/members/0")
     assert res.status_code == 422
 
+    second_admin = client.post("/members", json={"full_name": "Second Admin", "role": "Admin"})
+    assert second_admin.status_code == 201
+
     # PATCH empty body -> 422
     res = client.patch(f"/members/{member_id}", json={})
     assert res.status_code == 422
@@ -67,12 +71,18 @@ def test_member_crud_and_patch(client):
     assert res.status_code == 422
 
     # PATCH permitted fields
-    res = client.patch(f"/members/{member_id}", json={"full_name": "Alice Updated", "is_active": False})
+    res = client.patch(f"/members/{member_id}", json={"full_name": "Alice Updated", "is_active": False, "avatar_key": "old-woman-2"})
     assert res.status_code == 200
     updated = res.json()
     assert updated["full_name"] == "Alice Updated"
     assert updated["role"] == "Admin"  # unchanged
     assert updated["is_active"] is False
+    assert updated["avatar_key"] == "old-woman-2"
+
+    invalid = client.post(
+        "/members", json={"full_name": "Invalid Avatar", "role": "Dependent", "avatar_key": "not-real"}
+    )
+    assert invalid.status_code == 422
 
 
 def test_account_crud_and_balance_immutability(client):

@@ -26,6 +26,11 @@ NormalizedEmail = Annotated[
     BeforeValidator(lambda value: value.strip() if isinstance(value, str) else value),
     AfterValidator(lambda value: value.lower()),
 ]
+AvatarKey = Literal[
+    "boy-1", "boy-2", "man-1", "man-2", "old-man-1", "old-man-2",
+    "girl-1", "girl-2", "woman-1", "woman-2", "old-woman-1", "old-woman-2",
+]
+DEFAULT_AVATAR_KEY: AvatarKey = "man-1"
 
 
 class SignupRequest(SQLModel):
@@ -78,6 +83,7 @@ class MemberCreate(SQLModel):
     full_name: Name100
     role: MemberRole
     date_of_birth: date | None = None
+    avatar_key: AvatarKey = DEFAULT_AVATAR_KEY
 
     @field_validator("date_of_birth")
     @classmethod
@@ -92,6 +98,7 @@ class MemberRead(SQLModel):
     member_id: int
     full_name: str
     role: str
+    avatar_key: AvatarKey
     date_of_birth: date | None
     is_active: bool
 
@@ -114,6 +121,7 @@ class MemberUpdate(PatchBase):
     role: MemberRole | None = None
     date_of_birth: date | None = None
     is_active: bool | None = None
+    avatar_key: AvatarKey | None = None
 
     @field_validator("date_of_birth")
     @classmethod
