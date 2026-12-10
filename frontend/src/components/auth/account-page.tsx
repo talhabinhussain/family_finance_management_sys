@@ -6,12 +6,12 @@ import { useSearchParams } from "next/navigation"
 import { useForm, type FieldValues, type Path, type UseFormSetError } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
-import { AlertCircle, ArrowLeft, ArrowRight, Eye, EyeOff, Info } from "lucide-react"
+import { AlertCircle, ArrowLeft, ArrowRight, Eye, EyeOff } from "lucide-react"
 import { toast } from "sonner"
 
 import { safeNext } from "@/components/auth/auth-guard"
 import { Logo } from "@/components/brand/logo"
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -322,29 +322,42 @@ export function AccountPage({ mode }: { mode: "login" | "signup" }) {
   const nextQuery = validatedNext ? `?next=${encodeURIComponent(validatedNext)}` : ""
 
   return (
-    <main className="flex min-h-screen flex-col bg-background font-sans text-foreground md:flex-row">
-      <aside className="flex flex-col gap-10 bg-primary px-7 py-8 text-primary-foreground md:min-h-screen md:w-2/5 md:px-10 lg:px-16 lg:py-12">
-        <Link
-          href="/"
-          aria-label="FamLedger home"
-          className="w-fit rounded-xl bg-card px-4 py-3 text-card-foreground"
-        >
+    <main className="flex min-h-screen flex-col bg-background font-sans text-foreground">
+      <header className="flex items-center justify-between gap-4 border-b border-border px-6 py-5 sm:px-10">
+        <Link href="/" aria-label="FamLedger home" className="w-fit">
           <Logo size="md" />
         </Link>
-        <p className="hidden max-w-xs text-balance text-2xl font-semibold leading-snug tracking-tight md:block lg:text-3xl">
-          A simpler way to manage money together.
-        </p>
-      </aside>
+        <Link
+          href="/"
+          className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+        >
+          <ArrowLeft className="size-4" aria-hidden="true" /> Back to home
+        </Link>
+      </header>
 
-      <section className="flex flex-1 flex-col px-6 py-8 sm:px-10 lg:px-16">
-        <div className="flex items-center justify-between gap-4">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-          >
-            <ArrowLeft className="size-4" aria-hidden="true" /> Back to home
-          </Link>
-          <span className="text-sm text-muted-foreground">
+      <section className="flex flex-1 items-center justify-center px-5 py-10 sm:px-8 sm:py-14">
+        <div className="flex w-full max-w-md flex-col gap-7 rounded-2xl border border-border bg-card p-6 text-card-foreground shadow-sm sm:p-10">
+          <div className="flex flex-col gap-2">
+            <span className="text-sm font-semibold text-primary">
+              {isSignup ? "GET STARTED" : "WELCOME BACK"}
+            </span>
+            <h1 className="text-balance text-3xl font-semibold tracking-tight">
+              {isSignup ? "Create your account" : "Log in to FamLedger"}
+            </h1>
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              {isSignup
+                ? "Get started with your household finances."
+                : "Continue managing your household finances."}
+            </p>
+          </div>
+
+          {isSignup ? (
+            <SignupForm nextParam={validatedNext} />
+          ) : (
+            <LoginForm nextParam={validatedNext} />
+          )}
+
+          <p className="text-center text-sm text-muted-foreground">
             {isSignup ? "Already have an account?" : "New to FamLedger?"}{" "}
             <Link
               href={`${isSignup ? "/login" : "/signup"}${nextQuery}`}
@@ -352,39 +365,7 @@ export function AccountPage({ mode }: { mode: "login" | "signup" }) {
             >
               {isSignup ? "Log in" : "Sign up"}
             </Link>
-          </span>
-        </div>
-
-        <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-6 py-12">
-          <div className="flex flex-col gap-2">
-            <span className="text-sm font-semibold text-primary">
-              {isSignup ? "LET’S GET STARTED" : "WELCOME BACK"}
-            </span>
-            <h1 className="text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
-              {isSignup ? "Create your account" : "Log in to FamLedger"}
-            </h1>
-            <p className="text-base leading-relaxed text-muted-foreground">
-              {isSignup
-                ? "Make space for a clearer financial future, together."
-                : "Pick up where you left off with your household finances."}
-            </p>
-          </div>
-
-          {isSignup && (
-            <Alert>
-              <Info aria-hidden="true" />
-              <AlertTitle>Demo environment</AlertTitle>
-              <AlertDescription>
-                Demo environment: do not enter real financial data. All data is fabricated.
-              </AlertDescription>
-            </Alert>
-          )}
-
-          {isSignup ? (
-            <SignupForm nextParam={validatedNext} />
-          ) : (
-            <LoginForm nextParam={validatedNext} />
-          )}
+          </p>
         </div>
       </section>
     </main>

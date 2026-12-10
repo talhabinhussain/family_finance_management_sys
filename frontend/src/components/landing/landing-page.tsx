@@ -1,14 +1,11 @@
 import Link from "next/link"
 import {
-  ArrowDownLeft,
   ArrowRight,
-  ArrowUpRight,
   BarChart3,
   Check,
   CircleDollarSign,
   ClipboardList,
   HeartHandshake,
-  Landmark,
   ReceiptText,
   Target,
   Users,
@@ -16,6 +13,7 @@ import {
 } from "lucide-react"
 import { Logo } from "@/components/brand/logo"
 import { FamilyActivity } from "@/components/landing/family-activity"
+import { HouseholdPreview } from "@/components/landing/household-preview"
 import { ProductShowcase } from "@/components/landing/product-showcase"
 import { buttonVariants } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
@@ -30,10 +28,10 @@ const features = [
   { icon: Users, title: "Made for the whole household", description: "Organize accounts, categories, and transactions across your family members." },
 ]
 
-function Brand() {
+function Brand({ light = false }: { light?: boolean }) {
   return (
     <Link href="/" className="inline-flex items-center" aria-label="FamLedger home">
-      <Logo size="md" />
+      <Logo size="md" tone={light ? "light" : "auto"} />
     </Link>
   )
 }
@@ -42,7 +40,7 @@ function Header() {
   return (
     <header className="landing-header">
       <div className="landing-nav">
-        <Brand />
+        <Brand light />
         <nav aria-label="Main navigation" className="landing-nav-links">
           <a href="#features">Features</a>
           <a href="#how-it-works">How it works</a>
@@ -60,58 +58,6 @@ function Header() {
   )
 }
 
-function Preview() {
-  return (
-    <div className="preview-wrap" aria-label="Illustration of a household finance overview using example data">
-      <div className="preview-card">
-        <div className="preview-top">
-          <div>
-            <span className="preview-eyebrow">HOUSEHOLD OVERVIEW</span>
-            <p className="preview-balance">Your money, at a glance.</p>
-          </div>
-          <span className="preview-icon"><Landmark size={20} /></span>
-        </div>
-        <div className="preview-summary">
-          <div>
-            <span>Income</span>
-            <strong className="text-income tabular-nums">Rs. 120,000</strong>
-          </div>
-          <div>
-            <span>Expenses</span>
-            <strong className="text-expense tabular-nums">Rs. 48,500</strong>
-          </div>
-        </div>
-        <div className="preview-list-title">
-          <span>Recent activity</span>
-          <span>EXAMPLE</span>
-        </div>
-        <div className="preview-row">
-          <span className="preview-row-icon"><ArrowDownLeft size={18} /></span>
-          <span className="preview-row-text"><strong>Monthly income</strong><small>Income</small></span>
-          <strong className="font-semibold text-income tabular-nums">+ Rs. 120,000</strong>
-        </div>
-        <div className="preview-row">
-          <span className="preview-row-icon preview-row-icon-expense"><ReceiptText size={18} /></span>
-          <span className="preview-row-text"><strong>Groceries</strong><small>Household</small></span>
-          <strong className="font-semibold text-expense tabular-nums">− Rs. 8,500</strong>
-        </div>
-        <div className="preview-row">
-          <span className="preview-row-icon preview-row-icon-expense"><ArrowUpRight size={18} /></span>
-          <span className="preview-row-text"><strong>Electricity bill</strong><small>Bills</small></span>
-          <strong className="font-semibold text-expense tabular-nums">− Rs. 6,000</strong>
-        </div>
-      </div>
-      <div className="preview-note">
-        <span className="preview-note-icon"><Check size={16} /></span>
-        <div>
-          <strong>A little more clarity</strong>
-          <small>All in one place</small>
-        </div>
-      </div>
-    </div>
-  )
-}
-
 function Hero() {
   return (
     <section className="landing-hero landing-container">
@@ -126,8 +72,8 @@ function Hero() {
           <Link className={cn(buttonVariants({ variant: "default", size: "lg" }), "h-12 px-6 text-[15px] font-semibold")} href="/signup">
             Get Started <ArrowRight size={18} />
           </Link>
-          <a className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-12 px-6 text-[15px] font-semibold")} href="#features">
-            Explore Features
+          <a className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-12 px-6 text-[15px] font-semibold")} href="#household-preview">
+            View interactive demo
           </a>
         </div>
         <div className="hero-checks">
@@ -136,7 +82,7 @@ function Hero() {
           <span><Check size={16} />Built for families</span>
         </div>
       </div>
-      <Preview />
+      <HouseholdPreview />
     </section>
   )
 }
