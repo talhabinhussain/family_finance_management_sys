@@ -53,8 +53,8 @@ export function AppSidebar() {
 
   return (
     <Sidebar collapsible="icon">
-      <SidebarHeader className="border-b border-sidebar-border">
-        <div className="flex items-center justify-between gap-2 px-2 py-3 group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:gap-2 group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:py-2">
+      <SidebarHeader className="h-14 justify-center border-b border-sidebar-border px-3 py-0 group-data-[collapsible=icon]:h-auto group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:py-2">
+        <div className="flex items-center justify-between gap-2 group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:gap-2">
           <Link
             href="/dashboard"
             onClick={() => setOpenMobile(false)}
@@ -63,8 +63,8 @@ export function AppSidebar() {
           >
             <Logo
               size="md"
-              tone="light"
-              wordmarkClassName="group-data-[collapsible=icon]:hidden"
+              tone="dark"
+              collapseToIcon
             />
           </Link>
           <SidebarTrigger aria-label="Toggle navigation" className="shrink-0" />

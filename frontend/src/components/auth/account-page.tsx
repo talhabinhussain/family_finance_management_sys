@@ -6,12 +6,12 @@ import { useSearchParams } from "next/navigation"
 import { useForm, type FieldValues, type Path, type UseFormSetError } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
-import { AlertCircle, ArrowLeft, ArrowRight, Eye, EyeOff, Info } from "lucide-react"
+import { AlertCircle, ArrowLeft, ArrowRight, Check, Eye, EyeOff } from "lucide-react"
 import { toast } from "sonner"
 
 import { safeNext } from "@/components/auth/auth-guard"
 import { Logo } from "@/components/brand/logo"
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -79,6 +79,7 @@ function PasswordToggleButton({
       type="button"
       variant="outline"
       size="icon"
+      className="size-10 shrink-0 bg-card"
       onClick={onToggle}
       aria-label={shown ? "Hide password" : "Show password"}
       aria-pressed={shown}
@@ -144,6 +145,7 @@ function LoginForm({ nextParam }: { nextParam: string | null }) {
           type="email"
           autoComplete="email"
           placeholder="you@example.com"
+          className="h-10 bg-card"
           aria-invalid={Boolean(errors.email)}
           {...register("email")}
         />
@@ -160,6 +162,7 @@ function LoginForm({ nextParam }: { nextParam: string | null }) {
             type={showPassword ? "text" : "password"}
             autoComplete="current-password"
             placeholder="Enter your password"
+            className="h-10 bg-card"
             aria-invalid={Boolean(errors.password)}
             {...register("password")}
           />
@@ -248,6 +251,7 @@ function SignupForm({ nextParam }: { nextParam: string | null }) {
           id="name"
           autoComplete="name"
           placeholder="Your name"
+          className="h-10 bg-card"
           aria-invalid={Boolean(errors.full_name)}
           {...register("full_name")}
         />
@@ -263,6 +267,7 @@ function SignupForm({ nextParam }: { nextParam: string | null }) {
           type="email"
           autoComplete="email"
           placeholder="you@example.com"
+          className="h-10 bg-card"
           aria-invalid={Boolean(errors.email)}
           {...register("email")}
         />
@@ -279,6 +284,7 @@ function SignupForm({ nextParam }: { nextParam: string | null }) {
             type={showPassword ? "text" : "password"}
             autoComplete="new-password"
             placeholder="At least 8 characters"
+            className="h-10 bg-card"
             aria-invalid={Boolean(errors.password)}
             {...register("password")}
           />
@@ -298,6 +304,7 @@ function SignupForm({ nextParam }: { nextParam: string | null }) {
           id="household_name"
           autoComplete="organization"
           placeholder="e.g. Khan Family"
+          className="h-10 bg-card"
           aria-invalid={Boolean(errors.household_name)}
           {...register("household_name")}
         />
@@ -314,6 +321,12 @@ function SignupForm({ nextParam }: { nextParam: string | null }) {
   )
 }
 
+const SIDEBAR_HIGHLIGHTS = [
+  "Track income, expenses, and shared accounts",
+  "Stay ahead of monthly budgets and recurring bills",
+  "Monitor savings goals across your household",
+]
+
 export function AccountPage({ mode }: { mode: "login" | "signup" }) {
   const isSignup = mode === "signup"
   const searchParams = useSearchParams()
@@ -323,20 +336,45 @@ export function AccountPage({ mode }: { mode: "login" | "signup" }) {
 
   return (
     <main className="flex min-h-screen flex-col bg-background font-sans text-foreground md:flex-row">
-      <aside className="flex flex-col gap-10 bg-primary px-7 py-8 text-primary-foreground md:min-h-screen md:w-2/5 md:px-10 lg:px-16 lg:py-12">
-        <Link
-          href="/"
-          aria-label="FamLedger home"
-          className="w-fit rounded-xl bg-card px-4 py-3 text-card-foreground"
-        >
-          <Logo size="md" />
-        </Link>
-        <p className="hidden max-w-xs text-balance text-2xl font-semibold leading-snug tracking-tight md:block lg:text-3xl">
-          A simpler way to manage money together.
+      <aside className="flex flex-col justify-between gap-8 bg-[#087a4b] px-7 py-6 text-white md:min-h-screen md:w-2/5 md:px-10 md:py-10 lg:px-14 lg:py-12">
+        <div className="flex flex-col gap-10">
+          <Link href="/" aria-label="FamLedger home" className="w-fit">
+            <Logo size="md" tone="pill" className="px-4 py-2.5 shadow-sm" />
+          </Link>
+
+          <div className="hidden max-w-sm flex-col gap-6 md:flex">
+            <div className="flex flex-col gap-3">
+              <h2 className="text-balance text-2xl font-semibold leading-snug tracking-tight lg:text-3xl">
+                {isSignup
+                  ? "Built for households managing money together."
+                  : "Your household finances, organized in one place."}
+              </h2>
+              <p className="text-sm leading-relaxed text-white/80">
+                {isSignup
+                  ? "Set up your shared ledger to track everyday spending, bills, and savings goals."
+                  : "Pick up right where you left off with budgets, accounts, and family activity."}
+              </p>
+            </div>
+
+            <ul className="flex flex-col gap-3 text-sm text-white/90">
+              {SIDEBAR_HIGHLIGHTS.map((item) => (
+                <li key={item} className="flex items-start gap-2.5">
+                  <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-white/15">
+                    <Check className="size-3.5" aria-hidden="true" />
+                  </span>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <p className="hidden text-xs text-white/70 md:block">
+          FamLedger · Family Finance Management
         </p>
       </aside>
 
-      <section className="flex flex-1 flex-col px-6 py-8 sm:px-10 lg:px-16">
+      <section className="flex flex-1 flex-col px-6 py-6 sm:px-10 sm:py-8 lg:px-16">
         <div className="flex items-center justify-between gap-4">
           <Link
             href="/"
@@ -355,30 +393,20 @@ export function AccountPage({ mode }: { mode: "login" | "signup" }) {
           </span>
         </div>
 
-        <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-6 py-12">
+        <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-7 py-10">
           <div className="flex flex-col gap-2">
-            <span className="text-sm font-semibold text-primary">
-              {isSignup ? "LET’S GET STARTED" : "WELCOME BACK"}
+            <span className="text-xs font-semibold tracking-wider text-primary uppercase">
+              {isSignup ? "GET STARTED" : "WELCOME BACK"}
             </span>
             <h1 className="text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
               {isSignup ? "Create your account" : "Log in to FamLedger"}
             </h1>
-            <p className="text-base leading-relaxed text-muted-foreground">
+            <p className="text-sm leading-relaxed text-muted-foreground">
               {isSignup
-                ? "Make space for a clearer financial future, together."
+                ? "Create your household workspace in a few quick steps."
                 : "Pick up where you left off with your household finances."}
             </p>
           </div>
-
-          {isSignup && (
-            <Alert>
-              <Info aria-hidden="true" />
-              <AlertTitle>Demo environment</AlertTitle>
-              <AlertDescription>
-                Demo environment: do not enter real financial data. All data is fabricated.
-              </AlertDescription>
-            </Alert>
-          )}
 
           {isSignup ? (
             <SignupForm nextParam={validatedNext} />

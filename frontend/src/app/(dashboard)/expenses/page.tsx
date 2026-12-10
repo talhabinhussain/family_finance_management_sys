@@ -1,6 +1,8 @@
 import type { Metadata } from "next"
 import { ExpensesView } from "@/components/expenses/expenses-view"
 
+export const instant = false
+
 export const metadata: Metadata = {
   title: "Expenses",
 }

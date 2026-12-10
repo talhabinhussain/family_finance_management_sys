@@ -10,7 +10,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       <AppSidebar />
       <SidebarInset className="min-h-0 overflow-hidden">
         <AppHeader />
-        <main className="min-h-0 flex-1 overflow-y-auto bg-muted/30">
+        <main className="min-h-0 flex-1 overflow-y-auto bg-background">
           <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 p-4 md:p-6">
             {children}
           </div>

@@ -77,6 +77,7 @@ Build order: shell + api client, Expenses, Income, Bills, Savings, Budgets, Repo
 - Raw SQL goes in `backend/sql/reports/*.sql`, run with `text()` and named parameters, never f-strings.
 - Use `pool_pre_ping=True` on engines (Neon suspends idle databases).
 - Add a test for each business rule.
+- Auth lives in `src/auth/`; household and role come only from `AuthContext`; never accept `household_id` from a client; never log tokens or passwords. Every household-owned repository query is scoped by `ctx.household_id`; transaction tables are scoped through their household parent joins; balance updates include household predicates; report SQL requires `:household_id`.
 - Plan briefly before coding. Do not add features or libraries that were not asked for.
 
 ### Frontend rules
