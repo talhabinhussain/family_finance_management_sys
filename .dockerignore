@@ -1,0 +1,43 @@
+.git
+.gitignore
+.env
+**/.env
+
+# Python and local tooling
+.venv
+**/.venv
+__pycache__
+**/__pycache__
+*.py[cod]
+*.egg-info
+.pytest_cache
+**/.pytest_cache
+.mypy_cache
+**/.mypy_cache
+.ruff_cache
+**/.ruff_cache
+build
+dist
+*.log
+
+# Frontend and Node artifacts are not part of the backend image
+frontend
+node_modules
+**/node_modules
+.next
+**/.next
+package-lock.json
+package.json
+
+# Backend files not needed at runtime
+backend/tests
+backend/docs
+backend/scripts
+
+# Local/editor/OS files
+.vscode
+.idea
+.DS_Store
+Thumbs.db
+*.tmp
+*.temp
